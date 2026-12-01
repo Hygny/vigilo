@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Bens;
 
 use App\DTO\Bens\ConsultaDevedor;
+use App\DTO\Bens\DireitoMinerario;
 use App\DTO\Bens\Marca;
 use App\DTO\Contratos\ContratoPublico;
 use App\Models\MonitoredCompany;
@@ -28,6 +29,8 @@ use Throwable;
  * - participação societária (quotas/ações);
  * - contrato federal vigente (crédito a receber do governo);
  * - marca do INPI (registro em vigor ou pedido em andamento — bem móvel);
+ * - direito minerário (ANM), participação em usina (ANEEL), ações em
+ *   companhia aberta (CVM) e contrato de financiamento do BNDES;
  * - possível sucessora (empresa surgida depois da dívida, 2+ sinais).
  *
  * Cada tipo só é comparado quando a fonte respondeu COMPLETA (lista inteira,
@@ -48,6 +51,14 @@ final class DevedorMonitor
 
     public const MARCA = 'marca';
 
+    public const MINERARIO = 'minerario';
+
+    public const USINA = 'usina';
+
+    public const ACAO = 'acao_cvm';
+
+    public const FINANCIAMENTO = 'bndes';
+
     /**
      * Rótulo (contagem) de cada tipo de item, na ordem de exibição — fonte única
      * do menu Recuperação e do card da devedora.
@@ -55,24 +66,41 @@ final class DevedorMonitor
     public const ROTULOS_CONTAGEM = [
         self::AERONAVE => 'aeronave(s)',
         self::MARCA => 'marca(s)',
+        self::MINERARIO => 'direito(s) minerário(s)',
+        self::USINA => 'usina(s)',
+        self::ACAO => 'posição(ões) em companhia aberta',
         self::PARTICIPACAO => 'participação(ões)',
         self::CONTRATO => 'contrato(s) vigente(s)',
+        self::FINANCIAMENTO => 'financiamento(s) do BNDES',
         self::SUCESSORA => 'possível(is) sucessora(s)',
     ];
 
     /**
-     * "2 aeronave(s) · 0 marca(s) · …" a partir das contagens por tipo.
+     * "2 aeronave(s) · 1 marca(s) · …" — só os tipos com algum item, na ordem
+     * de exibição; nenhum = "nada encontrado nas fontes".
      *
      * @param  array<string, int>|Collection<string, int>  $contagem
      */
     public static function resumoConhecidos(array|Collection $contagem): string
     {
-        return implode(' · ', array_map(
-            fn (string $tipo, string $rotulo): string => ((int) ($contagem[$tipo] ?? 0)).' '.$rotulo,
-            array_keys(self::ROTULOS_CONTAGEM),
-            self::ROTULOS_CONTAGEM,
-        ));
+        $partes = [];
+
+        foreach (self::ROTULOS_CONTAGEM as $tipo => $rotulo) {
+            $n = (int) ($contagem[$tipo] ?? 0);
+
+            if ($n > 0) {
+                $partes[] = $n.' '.$rotulo;
+            }
+        }
+
+        return $partes !== [] ? implode(' · ', $partes) : 'nada encontrado nas fontes';
     }
+
+    /** Itens lidos por fonte nova (no teto a lista pode estar cortada → não compara). */
+    private const FONTES_LIMITE = 500;
+
+    /** @var array<string, string>|null datas das cópias locais, lidas uma vez por consultar() */
+    private ?array $referencias = null;
 
     /** Rodadas seguidas sem o item até esquecê-lo. */
     private const AUSENCIAS_PARA_ESQUECER = 3;
@@ -89,6 +117,7 @@ final class DevedorMonitor
         private readonly ContratosPublicos $contratos,
         private readonly IndiciosEsvaziamento $indicios,
         private readonly MarcasLookup $marcas,
+        private readonly FontesBensLookup $fontes,
     ) {}
 
     /**
@@ -131,6 +160,7 @@ final class DevedorMonitor
      */
     public function consultar(MonitoredCompany $company): ConsultaDevedor
     {
+        $this->referencias = null; // a carga das cópias pode ter mudado desde a devedora anterior
         $falhou = false;
         $marco = $company->recuperacao_marco?->toDateString();
 
@@ -139,6 +169,10 @@ final class DevedorMonitor
             self::PARTICIPACAO => $this->tentar(fn (): ?array => $this->participacoes($company->cnpj), $falhou),
             self::CONTRATO => $this->tentar(fn (): ?array => $this->contratos($company->cnpj), $falhou),
             self::MARCA => $this->tentar(fn (): ?array => $this->marcas($company->cnpj), $falhou),
+            self::MINERARIO => $this->tentar(fn (): ?array => $this->minerarios($company->cnpj), $falhou),
+            self::USINA => $this->tentar(fn (): ?array => $this->usinas($company->cnpj), $falhou),
+            self::ACAO => $this->tentar(fn (): ?array => $this->acoes($company->cnpj), $falhou),
+            self::FINANCIAMENTO => $this->tentar(fn (): ?array => $this->financiamentos($company->cnpj), $falhou),
             // closure (não arrow fn): o erro da base dentro dos indícios precisa chegar ao $falhou de fora
             self::SUCESSORA => $this->tentar(function () use ($company, $marco, &$falhou): ?array {
                 return $this->sucessoras($company->cnpj, $marco, $falhou);
@@ -313,6 +347,121 @@ final class DevedorMonitor
                 'descricao' => sprintf('%s (%s)', $m->descricao(), $m->emVigor() ? 'registro em vigor' : 'pedido: '.($m->situacao ?? 'em andamento')),
                 'grave' => false,
             ];
+        }
+
+        return $out;
+    }
+
+    /** Fonte local ainda nunca carregada: o tipo não se aplica (nem linha de base). */
+    private function carregada(string $fonte): bool
+    {
+        $this->referencias ??= $this->fontes->referencias(); // uma leitura por consulta
+
+        return isset($this->referencias[$fonte]);
+    }
+
+    /**
+     * Direito minerário: o estágio vai na chave — o requerimento que vira
+     * título de lavra (passa a ser direito de explorar) também alerta.
+     *
+     * @return array<array-key, array{descricao: string, grave: bool}>|null
+     */
+    private function minerarios(string $cnpj): ?array
+    {
+        if (! $this->carregada(FontesBensLookup::ANM)) {
+            return null;
+        }
+
+        $r = $this->fontes->minerarios($cnpj, self::FONTES_LIMITE);
+
+        if (count($r['itens']) >= self::FONTES_LIMITE) {
+            return null;
+        }
+
+        $out = [];
+
+        foreach ($r['itens'] as $m) {
+            $out[$m->processo.':'.$m->estagio()] = [
+                'descricao' => $m->descricao().($m->municipios !== null ? ' · '.mb_strimwidth($m->municipios, 0, 80, '…') : ''),
+                'grave' => $m->estagio() === DireitoMinerario::TITULO,
+            ];
+        }
+
+        return $out;
+    }
+
+    /** @return array<array-key, array{descricao: string, grave: bool}>|null */
+    private function usinas(string $cnpj): ?array
+    {
+        if (! $this->carregada(FontesBensLookup::ANEEL)) {
+            return null;
+        }
+
+        $r = $this->fontes->usinas($cnpj, self::FONTES_LIMITE);
+
+        if (count($r['itens']) >= self::FONTES_LIMITE) {
+            return null;
+        }
+
+        $out = [];
+
+        foreach ($r['itens'] as $u) {
+            $out[$u->ceg] = [
+                'descricao' => sprintf('%s (%s)', $u->nome ?? $u->ceg, implode(', ', $u->detalhes())),
+                'grave' => $u->emOperacao(),
+            ];
+        }
+
+        return $out;
+    }
+
+    /** @return array<array-key, array{descricao: string, grave: bool}>|null */
+    private function acoes(string $cnpj): ?array
+    {
+        if (! $this->carregada(FontesBensLookup::CVM)) {
+            return null;
+        }
+
+        $r = $this->fontes->acoes($cnpj, self::FONTES_LIMITE);
+
+        if (count($r['itens']) >= self::FONTES_LIMITE) {
+            return null;
+        }
+
+        $out = [];
+
+        foreach ($r['itens'] as $a) {
+            $out[$a->cnpjCompanhia] = [
+                'descricao' => sprintf('%s (%s)%s', $a->companhia, $this->cnpjFormatado($a->cnpjCompanhia), $a->percentual !== null ? ' — '.number_format($a->percentual, 2, ',', '.').'% das ações' : ''),
+                'grave' => true, // ação de companhia aberta: penhorável e líquida
+            ];
+        }
+
+        return $out;
+    }
+
+    /** @return array<array-key, array{descricao: string, grave: bool}>|null */
+    private function financiamentos(string $cnpj): ?array
+    {
+        if (! $this->carregada(FontesBensLookup::BNDES)) {
+            return null;
+        }
+
+        $r = $this->fontes->financiamentos($cnpj, self::FONTES_LIMITE);
+
+        if (count($r['itens']) >= self::FONTES_LIMITE) {
+            return null;
+        }
+
+        $out = [];
+
+        foreach ($r['itens'] as $f) {
+            $partes = array_filter([
+                $f->produto,
+                $f->valorContratado !== null ? 'R$ '.number_format($f->valorContratado, 2, ',', '.') : null,
+                $f->projeto !== null ? mb_strimwidth($f->projeto, 0, self::OBJETO, '…') : null,
+            ]);
+            $out['c'.$f->contrato] = ['descricao' => 'contrato '.$f->contrato.' · '.implode(' · ', $partes), 'grave' => false];
         }
 
         return $out;

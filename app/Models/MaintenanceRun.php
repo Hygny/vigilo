@@ -50,6 +50,15 @@ final class MaintenanceRun extends Model
     /** Cópia semanal das marcas do INPI na VM (registrada pelo reimport-mensal.sh via vigilo:rotina). */
     public const KIND_MARCAS_INPI = 'marcas_inpi';
 
+    /** Cópias locais das fontes abertas de bens (vigilo:fontes-bens) — "fonte_{nome}". */
+    public const KIND_FONTE_ANM = 'fonte_anm';
+
+    public const KIND_FONTE_ANEEL = 'fonte_aneel';
+
+    public const KIND_FONTE_BNDES = 'fonte_bndes';
+
+    public const KIND_FONTE_CVM = 'fonte_cvm';
+
     /** @var list<string> */
     protected $fillable = [
         'kind',

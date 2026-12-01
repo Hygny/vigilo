@@ -536,3 +536,76 @@ it('shows the known trademarks on the debtor card', function () {
     Livewire::actingAs($user)->test(Recuperacao::class, ['company' => $company->fresh()])
         ->assertSee('1 marca(s)');
 });
+
+/** Cópias locais de ANM, ANEEL, CVM e BNDES dadas como carregadas. */
+function devFontesCarregadas(): void
+{
+    foreach (['anm', 'aneel', 'cvm', 'bndes'] as $fonte) {
+        DB::table('fontes_bens_cargas')->insert(['fonte' => $fonte, 'versao' => 'x', 'linhas' => 1, 'carregado_em' => now()]);
+    }
+}
+
+it('alerts new mining rights, power plants, listed shares and BNDES contracts of the debtor', function () {
+    devBase();
+    devFontesCarregadas();
+    DB::table('bens_minerarios')->insert(['cnpj' => '11222333000181', 'cnpj_basico' => '11222333', 'processo' => '830001/2010', 'fase' => 'Requerimento de Lavra', 'substancias' => 'OURO']);
+    [$company, $user] = devedora();
+    varrer(); // linha de base: o requerimento
+
+    // O requerimento vira título de lavra (passa a ser direito de explorar) + usina, ação e contrato novos.
+    DB::table('bens_minerarios')->where('processo', '830001/2010')->update(['fase' => 'Concessão de Lavra']);
+    DB::table('bens_usinas')->insert(['cnpj' => '11222333000181', 'cnpj_basico' => '11222333', 'ceg' => 'PCH.PH.MG.000001-0.1', 'nome' => 'PCH Aurora', 'participacao' => 60, 'tipo' => 'PCH', 'fase' => 'Operação', 'uf' => 'MG', 'potencia_kw' => 11500]);
+    DB::table('bens_acoes_cvm')->insert(['cnpj' => '11222333000181', 'cnpj_basico' => '11222333', 'cnpj_companhia' => '11444777000161', 'companhia' => 'BRASIL ACUCAR SA', 'percentual' => 10.5, 'quantidade' => 1000, 'controlador' => false]);
+    DB::table('bndes_financiamentos')->insert(['cnpj' => '11222333000181', 'cnpj_basico' => '11222333', 'contrato' => '5550001', 'valor_contratado' => 1000000, 'produto' => 'BNDES FINEM', 'situacao' => 'ATIVO', 'projeto' => 'COMPRA DE FORNOS']);
+    varrer();
+
+    $eventos = ChangeEvent::query()->where('monitored_company_id', $company->id)->get()->keyBy('field');
+    expect($eventos->keys()->sort()->values()->all())->toBe(['recuperacao_acao_cvm', 'recuperacao_bndes', 'recuperacao_minerario', 'recuperacao_usina'])
+        ->and($eventos['recuperacao_minerario']->new_value)->toBe('Direito minerário (ANM): processo 830001/2010 — OURO (Concessão de Lavra)')
+        ->and($eventos['recuperacao_minerario']->severity)->toBe(Severity::High) // título de lavra
+        ->and($eventos['recuperacao_usina']->new_value)->toContain('PCH Aurora (pequena central hidrelétrica, 11,5 MW, MG, 60,00% da usina, Operação)')
+        ->and($eventos['recuperacao_usina']->severity)->toBe(Severity::High)
+        ->and($eventos['recuperacao_acao_cvm']->new_value)->toBe('Ações em companhia aberta (CVM): BRASIL ACUCAR SA (11.444.777/0001-61) — 10,50% das ações')
+        ->and($eventos['recuperacao_bndes']->new_value)->toBe('Financiamento do BNDES: contrato 5550001 · BNDES FINEM · R$ 1.000.000,00 · COMPRA DE FORNOS')
+        ->and($eventos['recuperacao_bndes']->severity)->toBe(Severity::Medium);
+
+    varrer(); // nada novo: nenhuma repetição
+    expect(alertas($company))->toHaveCount(4);
+
+    Livewire::actingAs($user)->test(Recuperacao::class, ['company' => $company->fresh()])
+        // o estágio antigo (requerimento) só é esquecido depois de algumas rodadas sem ele, como a marca
+        ->assertSee('2 direito(s) minerário(s) · 1 usina(s) · 1 posição(ões) em companhia aberta · 1 financiamento(s) do BNDES')
+        ->assertDontSee('0 aeronave(s)');
+});
+
+it('the mining, power, shares and BNDES types are "not applicable" until each copy is loaded (then a silent baseline)', function () {
+    devBase();
+    DB::table('bens_minerarios')->insert(['cnpj' => '11222333000181', 'cnpj_basico' => '11222333', 'processo' => '830001/2010', 'fase' => 'Concessão de Lavra']);
+    [$company] = devedora();
+    varrer();
+
+    expect($company->fresh()->tiposSincronizados())->not->toContain(DevedorMonitor::MINERARIO);
+
+    devFontesCarregadas();
+    varrer();
+
+    expect(alertas($company))->toBe([])
+        ->and($company->fresh()->tiposSincronizados())->toContain(DevedorMonitor::MINERARIO, DevedorMonitor::USINA, DevedorMonitor::ACAO, DevedorMonitor::FINANCIAMENTO)
+        ->and(RecuperacaoItem::query()->where('tipo', DevedorMonitor::MINERARIO)->pluck('chave')->all())->toBe(['830001/2010:titulo']);
+});
+
+it('does not compare mining rights when the list hits the monitor ceiling', function () {
+    devBase();
+    devFontesCarregadas();
+    $linhas = [];
+    for ($i = 1; $i <= 500; $i++) {
+        $linhas[] = ['cnpj' => '11222333000181', 'cnpj_basico' => '11222333', 'processo' => sprintf('8%05d/2020', $i), 'fase' => 'Requerimento de Pesquisa'];
+    }
+    DB::table('bens_minerarios')->insert($linhas);
+    [$company] = devedora();
+    varrer();
+
+    expect($company->fresh()->tiposSincronizados())->not->toContain(DevedorMonitor::MINERARIO)
+        ->toContain(DevedorMonitor::USINA)
+        ->and(RecuperacaoItem::query()->where('tipo', DevedorMonitor::MINERARIO)->count())->toBe(0);
+});

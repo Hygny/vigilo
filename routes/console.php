@@ -82,3 +82,13 @@ Schedule::command('vigilo:aeronaves-anac')
     ->name('vigilo-aeronaves-anac')
     ->withoutOverlapping(60)
     ->runInBackground();
+
+// Cópias locais de direitos minerários (ANM), usinas (ANEEL), financiamentos
+// (BNDES) e ações (CVM), antes da varredura das devedoras (08:00). Versão já
+// carregada = só os HEADs.
+Schedule::command('vigilo:fontes-bens')
+    ->dailyAt('07:30')
+    ->timezone((string) config('risco.sweep.timezone'))
+    ->name('vigilo-fontes-bens')
+    ->withoutOverlapping(120)
+    ->runInBackground();

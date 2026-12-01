@@ -3,6 +3,8 @@
 
 <livewire:empresas.bens-recebiveis :cnpj="$cnpj" lazy :key="'bens-'.$cnpj" />
 
+<livewire:empresas.ativos-registrados :cnpj="$cnpj" lazy :key="'ativos-'.$cnpj" />
+
 <livewire:empresas.indicios-esvaziamento :cnpj="$cnpj" :marco="$marco" lazy :key="'esvaziamento-'.$cnpj.'-'.($marco ?? 'pgfn')" />
 
 @include('partials.recuperacao-fontes-externas')

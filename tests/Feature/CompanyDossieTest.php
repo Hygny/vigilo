@@ -285,7 +285,36 @@ it('includes the recovery sections and degrades each one when its source is down
         ->toContain('Bens e recebíveis (onde procurar penhora)')
         ->toContain('Indícios de esvaziamento e sucessão')
         ->toContain('Dívida ativa da União indisponível agora')
+        ->toContain('Direitos e ativos registrados')
         ->not->toContain('Nenhum contrato do Executivo Federal'); // não consultado ≠ nenhum
+
+    // Cópias de ANM/ANEEL/CVM/BNDES nunca carregadas: "não consultado" em cada linha.
+    expect(substr_count($html, 'não consultado'))->toBeGreaterThanOrEqual(4);
+});
+
+it('lists mining rights, power plants, listed shares and BNDES contracts in the PDF', function () {
+    $org = Organization::factory()->create();
+    $company = MonitoredCompany::factory()->for(Portfolio::factory()->for($org))->create(['cnpj' => '11222333000181']);
+    foreach (['anm', 'aneel', 'cvm', 'bndes'] as $fonte) {
+        DB::table('fontes_bens_cargas')->insert(['fonte' => $fonte, 'versao' => 'x', 'linhas' => 1, 'carregado_em' => now()]);
+    }
+    $base = ['cnpj' => '11222333000181', 'cnpj_basico' => '11222333'];
+    DB::table('bens_minerarios')->insert($base + ['processo' => '830001/2010', 'fase' => 'Concessão de Lavra', 'substancias' => 'OURO', 'municipios' => 'NOVA LIMA - MG']);
+    DB::table('bens_usinas')->insert($base + ['ceg' => 'PCH.PH.MG.000001-0.1', 'nome' => 'PCH Aurora', 'participacao' => 60, 'tipo' => 'PCH', 'fase' => 'Operação', 'potencia_kw' => 11500]);
+    DB::table('bens_acoes_cvm')->insert($base + ['cnpj_companhia' => '11444777000161', 'companhia' => 'BRASIL ACUCAR SA', 'percentual' => 10.5, 'quantidade' => 1000, 'controlador' => true]);
+    DB::table('bndes_financiamentos')->insert($base + ['contrato' => '5550001', 'data_contratacao' => '2024-03-10', 'valor_contratado' => 1000000, 'produto' => 'BNDES FINEM', 'garantia' => 'REAL', 'situacao' => 'ATIVO']);
+
+    $html = dossieHtml($company, User::factory()->for($org)->create());
+
+    expect($html)->toContain('1 título(s) de lavra · 0 pesquisa(s) · 0 requerimento(s)')
+        ->toContain('Processo 830001/2010 — OURO')
+        ->toContain('PCH Aurora')
+        ->toContain('11,5 MW')
+        ->toContain('BRASIL ACUCAR SA')
+        ->toContain('10,50% das ações')
+        ->toContain('1 contrato(s) · 1 ativo(s) · R$ 1.000.000,00')
+        ->toContain('BNDES FINEM nº 5550001')
+        ->toContain('garantia: real');
 });
 
 it('lists aircraft, trademarks, the full participations and the asset-stripping signals in the PDF', function () {

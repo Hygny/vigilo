@@ -188,6 +188,7 @@ it('lists the monitored debtors of the organization only, with what is known and
         ->assertSee('PADARIA AURORA LTDA')
         ->assertSee('dívida de 30/06/2021')
         ->assertSee('2 aeronave(s)')
+        ->assertDontSee('0 marca(s)') // só os tipos com algum item
         ->assertSee('1 alerta(s) em 30 dias')
         ->assertSee(route('companies.recuperacao', $devedora), false)
         ->assertDontSee('OUTRA ORGANIZACAO LTDA')

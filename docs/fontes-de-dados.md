@@ -13,6 +13,23 @@ informados pelos próprios fornecedores; **nada foi contratado**.
 | Portal da Transparência (contratos por fornecedor) | contratos públicos, créditos a receber | API, cache 24 h |
 | ANAC (Registro Aeronáutico Brasileiro) | aeronaves (bens) | cópia local no app (diária) |
 | INPI (marcas, titular PJ) | marcas registradas (bens) | base CNPJ na VM (semanal) |
+| ANM (Cadastro Mineiro, titular PJ) | direitos minerários (bens) | cópia local no app (diária, `vigilo:fontes-bens anm`) |
+| ANEEL (agentes de geração + SIGA) | participação em usinas (bens) | cópia local no app (diária, `vigilo:fontes-bens aneel`) |
+| CVM (Formulário de Referência) | ações diretas em companhias abertas, participações declaradas | cópia local no app (diária, `vigilo:fontes-bens cvm`) |
+| BNDES (operações não automáticas) | financiamentos, projeto e garantias | cópia local no app (diária, `vigilo:fontes-bens bndes`) |
+
+### Cópias locais de bens (`vigilo:fontes-bens`): quando uma fonte encolhe de verdade
+Cada carga só substitui a cópia boa se passar pelos pisos: mínimo absoluto
+(`ANM_MIN_LINHAS`, `ANEEL_MIN_LINHAS`, `CVM_MIN_LINHAS`, `BNDES_MIN_LINHAS`),
+no máximo 1% de linhas tortas e queda de até 20% em relação à carga anterior
+(`FONTES_BENS_QUEDA_MAXIMA`). O `--forcar` só ignora a versão já carregada —
+**não** os pisos. Se uma fonte encolher de propósito (ex.: a ANM deixar de
+publicar um dos CSVs), a rotina passa a falhar todo dia com "cópia anterior
+mantida". Depois de conferir que a queda é real, no VPS:
+
+1. Pôr `FONTES_BENS_QUEDA_MAXIMA=1` no `.env` e rodar `docker compose exec app php artisan config:cache`.
+2. Rodar `docker compose exec app php artisan vigilo:fontes-bens <fonte> --forcar`.
+3. Tirar a variável do `.env` e rodar `config:cache` de novo.
 
 ## Avaliadas e não implementadas
 - **DataJud (CNJ, API pública de processos):**

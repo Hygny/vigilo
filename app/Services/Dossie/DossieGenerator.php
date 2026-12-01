@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Dossie;
 
+use App\DTO\Bens\AtivosReport;
 use App\DTO\Bens\BensReport;
 use App\DTO\Esvaziamento\EsvaziamentoReport;
 use App\DTO\Graph\OwnershipGraph;
@@ -13,6 +14,7 @@ use App\DTO\Risco\RiscoAoRedorReport;
 use App\DTO\Vigilancia\DetalhesEmpresa;
 use App\Models\CompanySnapshot;
 use App\Models\MonitoredCompany;
+use App\Services\Bens\AtivosRegistrados;
 use App\Services\Bens\BensRecebiveis;
 use App\Services\Bens\IndiciosEsvaziamento;
 use App\Services\Graph\OwnershipGraphService;
@@ -34,7 +36,8 @@ use Throwable;
  * completa, com a dívida ativa de cada uma) + grupo econômico + risco ao redor +
  * filiais + histórico cadastral + Lista Suja + dívida ativa + sanções (CGU) +
  * contratos públicos + bens e recebíveis (aeronaves, marcas, participações,
- * créditos a receber) + indícios de esvaziamento e sucessão. Cada seção vem do
+ * créditos a receber) + direitos e ativos registrados (ANM, ANEEL, CVM, BNDES)
+ * + indícios de esvaziamento e sucessão. Cada seção vem do
  * MESMO serviço da tela correspondente e degrada sozinha (o PDF nunca deixa de
  * sair por uma fonte fora). Render via dompdf (PHP puro, sem navegador).
  */
@@ -55,6 +58,7 @@ final class DossieGenerator
         private readonly RiscoAoRedor $aoRedor,
         private readonly BensRecebiveis $bens,
         private readonly IndiciosEsvaziamento $indicios,
+        private readonly AtivosRegistrados $ativos,
     ) {}
 
     public function para(MonitoredCompany $company): DomPdf
@@ -105,6 +109,7 @@ final class DossieGenerator
             'detalhes' => Tentar::ouNull(fn (): ?DetalhesEmpresa => $this->detalhes->para($company->cnpj)),
             'aoRedor' => Tentar::ouNull(fn (): RiscoAoRedorReport => $this->aoRedor->para($company->cnpj)),
             'bens' => Tentar::ouNull(fn (): BensReport => $this->bens->daEmpresa($company->cnpj)),
+            'ativos' => Tentar::ouNull(fn (): AtivosReport => $this->ativos->daEmpresa($company->cnpj)),
             'indicios' => Tentar::ouNull(fn (): EsvaziamentoReport => $this->indicios->para($company->cnpj, $company->recuperacao_marco?->toDateString())),
             'geradoEm' => Carbon::now(),
         ])->setPaper('a4');

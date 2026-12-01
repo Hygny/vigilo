@@ -265,6 +265,56 @@
         <p class="muted" style="font-size:9px;">Imóveis, veículos e contas bancárias não têm fonte aberta (cartórios/ONR, Detran, RENAJUD e SISBAJUD são pagos ou só por ordem judicial). Confirme a titularidade nas certidões antes de pedir penhora.</p>
     @endif
 
+    <h2>Direitos e ativos registrados</h2>
+    @if ($ativos === null)
+        <p class="muted">Indisponível no momento.</p>
+    @else
+        @php($DM = \App\DTO\Bens\DireitoMinerario::class)
+        <table class="kv">
+            <tr><td class="k">Direitos minerários (ANM)</td><td>
+                @if (! $ativos->minerarios->consultada()) <span class="muted">não consultado</span>
+                @else {{ $ativos->minerariosPorEstagio[$DM::TITULO] }} título(s) de lavra · {{ $ativos->minerariosPorEstagio[$DM::PESQUISA] }} pesquisa(s) · {{ $ativos->minerariosPorEstagio[$DM::REQUERIMENTO] }} requerimento(s)
+                @endif
+            </td></tr>
+            <tr><td class="k">Usinas de energia (ANEEL)</td><td>{!! $ativos->usinas->consultada() ? e($ativos->usinas->total.' usina(s)') : '<span class="muted">não consultado</span>' !!}</td></tr>
+            <tr><td class="k">Ações em companhias abertas (CVM)</td><td>{!! $ativos->acoes->consultada() ? e($ativos->acoes->total.' companhia(s)') : '<span class="muted">não consultado</span>' !!}</td></tr>
+            <tr><td class="k">Financiamentos do BNDES</td><td>
+                @if (! $ativos->financiamentos->consultada()) <span class="muted">não consultado</span>
+                @else {{ $ativos->financiamentos->total }} contrato(s) · {{ $ativos->financiamentosAtivos }} ativo(s){{ $ativos->financiamentosAtivos > 0 ? ' · R$ '.number_format($ativos->valorFinanciamentosAtivos, 2, ',', '.') : '' }}
+                @endif
+            </td></tr>
+        </table>
+        @if (($ativos->minerarios->itens ?? []) !== [])
+            <ul>
+                @foreach ($ativos->minerarios->itens as $m)
+                    <li>{{ ucfirst($m->descricao()) }}@if ($m->municipios) <span class="muted">· {{ \Illuminate\Support\Str::limit($m->municipios, 80) }}</span>@endif</li>
+                @endforeach
+            </ul>
+        @endif
+        @if (($ativos->usinas->itens ?? []) !== [])
+            <ul>
+                @foreach ($ativos->usinas->itens as $u)
+                    <li>{{ $u->nome ?? $u->ceg }} <span class="muted">({{ implode(' · ', $u->detalhes()) }})</span></li>
+                @endforeach
+            </ul>
+        @endif
+        @if (($ativos->acoes->itens ?? []) !== [])
+            <ul>
+                @foreach ($ativos->acoes->itens as $a)
+                    <li>{{ $a->companhia }} <span class="muted">({{ collect([$a->percentual !== null ? number_format($a->percentual, 2, ',', '.').'% das ações' : null, $a->quantidade !== null ? number_format($a->quantidade, 0, ',', '.').' ações' : null, $a->controlador ? 'controladora' : null])->filter()->implode(' · ') }})</span></li>
+                @endforeach
+            </ul>
+        @endif
+        @if (($ativos->financiamentos->itens ?? []) !== [])
+            <ul>
+                @foreach ($ativos->financiamentos->itens as $f)
+                    <li>{{ $f->produto ?? 'Financiamento' }} nº {{ $f->contrato }} <span class="muted">— {{ $f->ativo ? 'ativo' : 'liquidado' }}{{ $f->dataContratacao ? ' · '.\Illuminate\Support\Carbon::parse($f->dataContratacao)->format('d/m/Y') : '' }}{{ $f->valorContratado !== null ? ' · R$ '.number_format($f->valorContratado, 2, ',', '.') : '' }}{{ $f->garantia ? ' · garantia: '.mb_strtolower($f->garantia) : '' }}</span></li>
+                @endforeach
+            </ul>
+        @endif
+        <p class="muted" style="font-size:9px;">Fontes: ANM (Cadastro Mineiro), ANEEL (agentes de geração/SIGA), CVM (Formulário de Referência) e BNDES (operações não automáticas), dados abertos copiados diariamente. Até {{ \App\Services\Bens\AtivosRegistrados::LISTADOS }} itens por fonte.</p>
+    @endif
+
     <h2>Indícios de esvaziamento e sucessão</h2>
     @if ($indicios === null)
         <p class="muted">Indisponível no momento.</p>
