@@ -164,6 +164,19 @@ it('says "not checked" (never "none") before the registry copy is loaded', funct
         ->assertDontSee('Nenhuma aeronave registrada');
 });
 
+it('shows no zeroed summary chips for a company with nothing in the sources', function () {
+    carregarRab();
+    test()->artisan('vigilo:aeronaves-anac')->assertSuccessful();
+    config()->set('risco.portal.api_key', 'chave-teste');
+    Http::fake(['*portaldatransparencia*' => Http::response([])]);
+
+    Livewire::actingAs(User::factory()->for(Organization::factory())->create())->test(BensRecebiveis::class, ['cnpj' => '11444777000161'])
+        ->assertSee('Nenhuma aeronave registrada em nome desta empresa')
+        ->assertSee('Nenhum contrato federal vigente como fornecedora')
+        ->assertDontSee('0 aeronave(s)')
+        ->assertDontSee('0 contrato(s) federal(is)');
+});
+
 it('shows aircraft, liens and public contracts to receive on the company card', function () {
     carregarRab();
     test()->artisan('vigilo:aeronaves-anac')->assertSuccessful();

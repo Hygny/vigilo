@@ -9,16 +9,16 @@
 
         {{-- Resumo --}}
         <div class="mb-4 flex flex-wrap gap-2 text-[12.5px]">
-            @if ($bens->aeronaves !== null)
+            @if ($bens->aeronaves !== null && $bens->totalAeronavesAtivas > 0)
                 <span class="rounded-full bg-surface-2 px-3 py-1 text-ink-2 ring-1 ring-inset ring-line">{{ $bens->totalAeronavesAtivas }} aeronave(s) · {{ $bens->aeronavesTruncadas() ? 'ao menos ' : '' }}{{ count($bens->aeronavesLivres()) }} sem ônus</span>
             @endif
-            @if ($bens->marcas !== null)
+            @if ($bens->marcas !== null && $bens->marcasEmVigor() > 0)
                 <span class="rounded-full bg-surface-2 px-3 py-1 text-ink-2 ring-1 ring-inset ring-line">{{ $bens->marcasCompletas ? '' : 'ao menos ' }}{{ $bens->marcasEmVigor() }} marca(s) registrada(s) em vigor</span>
             @endif
-            @if ($bens->participacoes !== null)
+            @if ($bens->participacoes !== null && $bens->totalParticipacoes > 0)
                 <span class="rounded-full bg-surface-2 px-3 py-1 text-ink-2 ring-1 ring-inset ring-line">sócia de {{ $bens->totalParticipacoes }} empresa(s) · quotas/ações</span>
             @endif
-            @if ($bens->contratos->disponivel)
+            @if ($bens->contratos->disponivel && $bens->contratosVigentes() !== [])
                 <span class="rounded-full bg-surface-2 px-3 py-1 text-ink-2 ring-1 ring-inset ring-line">{{ $bens->contratos->truncado ? 'ao menos ' : '' }}{{ count($bens->contratosVigentes()) }} contrato(s) federal(is) vigente(s) · {{ 'R$ '.number_format($bens->valorContratosVigentes(), 2, ',', '.') }}</span>
             @endif
         </div>

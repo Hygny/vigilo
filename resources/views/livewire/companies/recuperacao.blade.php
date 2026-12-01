@@ -29,7 +29,7 @@
                 Checagem {{ \App\Console\Commands\SweepDevedores::HORARIOS }}.
             </p>
         @else
-            <p class="text-sm text-ink-2">Marque como devedora para ser avisado quando ela ganhar <span class="font-medium">bens</span> (aeronaves, participações, marcas), <span class="font-medium">créditos a receber</span> (contratos federais) ou abrir uma <span class="font-medium">possível sucessora</span> — o que dá para penhorar ou redirecionar.</p>
+            <p class="text-sm text-ink-2">Marque como devedora para ser avisado quando ela ganhar <span class="font-medium">bens</span> (aeronaves, marcas, patentes, desenhos e programas, participações, ações em companhia aberta, direitos minerários, usinas), <span class="font-medium">créditos a receber</span> (contratos federais, órgão federal novo pagando a empresa), um financiamento do BNDES ou abrir uma <span class="font-medium">possível sucessora</span> — o que dá para penhorar ou redirecionar.</p>
         @endif
 
         <form wire:submit="ativar" class="mt-3 flex flex-wrap items-center gap-2">
