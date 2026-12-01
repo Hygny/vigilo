@@ -52,6 +52,7 @@ final class SweepDevedores extends Command
         DevedorMonitor::USINA => 'Usina de energia (ANEEL)',
         DevedorMonitor::ACAO => 'Ações em companhia aberta (CVM)',
         DevedorMonitor::FINANCIAMENTO => 'Financiamento do BNDES',
+        DevedorMonitor::PROPRIEDADE_INDUSTRIAL => 'Propriedade industrial (INPI)',
     ];
 
     public function handle(DevedorMonitor $monitor, CompanyAlertNotifier $notifier): int

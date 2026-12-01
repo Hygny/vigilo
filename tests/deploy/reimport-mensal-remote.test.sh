@@ -31,6 +31,12 @@ echo "ssh $verb" >>"$T/calls"
 case "$verb" in
     pf-count) cat "$T/pf" ;;
     pgfn) exit "$(cat "$T/pgfn_rc")" ;;
+    inpi-ativos)
+        echo "==> [2026-11-25T00:00:00+00:00] patentes, desenhos e programas do INPI já carregados (versão x) — nada a fazer"
+        rc="$(cat "$T/inpi_ativos_rc" 2>/dev/null || echo 0)"
+        [ "$rc" != 0 ] && echo "!! [2026-11-25T00:00:01+00:00] estado das patentes falhou" >&2
+        exit "$rc"
+        ;;
     inpi)
         echo "==> [2026-11-25T00:00:00+00:00] marcas do INPI (x) já carregadas — nada a fazer"
         rc="$(cat "$T/inpi_rc" 2>/dev/null || echo 0)"
@@ -191,6 +197,19 @@ setup 74 74 0
 echo 3 >"$T/inpi_rc"
 run
 if has "vigilo:rotina marcas_inpi fail" && has "VM sem espaço livre em /data — carga do INPI"; then ok "$t"; else ko "$t"; fi
+
+t="INPI patentes/desenhos/programas: roda toda semana depois das marcas e falha sozinho"
+setup 74 74 0
+run
+ok1=0
+has "ssh inpi-ativos" && has "vigilo:rotina inpi_ativos ok" && has "já carregados (versão x)" && ok1=1
+setup 74 111 0
+echo 1 >"$T/inpi_ativos_rc"
+run
+if [ "$ok1" = 1 ] && has "vigilo:rotina inpi_ativos fail" && has "estado das patentes falhou" \
+    && has "vigilo:rotina marcas_inpi ok" && has -- "--recoleta=ok" && [ "$(cat "$T/rc")" = 0 ]; then
+    ok "$t"
+else ko "$t"; fi
 
 t="reimport abortado ou modo local: o INPI não roda"
 setup 74 74 1

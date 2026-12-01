@@ -278,6 +278,13 @@
             </td></tr>
             <tr><td class="k">Usinas de energia (ANEEL)</td><td>{!! $ativos->usinas->consultada() ? e($ativos->usinas->total.' usina(s)') : '<span class="muted">não consultado</span>' !!}</td></tr>
             <tr><td class="k">Ações em companhias abertas (CVM)</td><td>{!! $ativos->acoes->consultada() ? e($ativos->acoes->total.' companhia(s)') : '<span class="muted">não consultado</span>' !!}</td></tr>
+            @foreach (\App\DTO\Bens\RegistroInpi::TIPOS as $tipoInpi)
+                <tr><td class="k">{{ \App\DTO\Bens\RegistroInpi::rotuloTipo($tipoInpi) }} (INPI)</td><td>
+                    @if (! $ativos->inpi($tipoInpi)->consultada()) <span class="muted">não consultado</span>
+                    @else {{ $ativos->inpiEstado($tipoInpi, \App\DTO\Bens\RegistroInpi::EM_VIGOR) }} em vigor · {{ $ativos->inpiEstado($tipoInpi, \App\DTO\Bens\RegistroInpi::PEDIDO) }} pedido(s)
+                    @endif
+                </td></tr>
+            @endforeach
             <tr><td class="k">Financiamentos do BNDES</td><td>
                 @if (! $ativos->financiamentos->consultada()) <span class="muted">não consultado</span>
                 @else {{ $ativos->financiamentos->total }} contrato(s) · {{ $ativos->financiamentosAtivos }} ativo(s){{ $ativos->financiamentosAtivos > 0 ? ' · R$ '.number_format($ativos->valorFinanciamentosAtivos, 2, ',', '.') : '' }}
@@ -312,7 +319,15 @@
                 @endforeach
             </ul>
         @endif
-        <p class="muted" style="font-size:9px;">Fontes: ANM (Cadastro Mineiro), ANEEL (agentes de geração/SIGA), CVM (Formulário de Referência) e BNDES (operações não automáticas), dados abertos copiados diariamente. Até {{ \App\Services\Bens\AtivosRegistrados::LISTADOS }} itens por fonte.</p>
+        @php($registrosInpi = collect(\App\DTO\Bens\RegistroInpi::TIPOS)->flatMap(fn ($t) => $ativos->inpi($t)->itens ?? [])->filter(fn ($r) => $r->estado === \App\DTO\Bens\RegistroInpi::EM_VIGOR))
+        @if ($registrosInpi->isNotEmpty())
+            <ul>
+                @foreach ($registrosInpi as $r)
+                    <li>{{ $r->descricao() }}</li>
+                @endforeach
+            </ul>
+        @endif
+        <p class="muted" style="font-size:9px;">Fontes: ANM (Cadastro Mineiro), ANEEL (agentes de geração/SIGA), CVM (Formulário de Referência) e BNDES (operações não automáticas), copiados diariamente; INPI (patentes, desenhos e programas), semanal. Até {{ \App\Services\Bens\AtivosRegistrados::LISTADOS }} itens por fonte.</p>
     @endif
 
     <h2>Indícios de esvaziamento e sucessão</h2>

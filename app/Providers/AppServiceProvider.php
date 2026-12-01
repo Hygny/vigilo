@@ -10,6 +10,7 @@ use App\Providers\Cnpj\LocalCnpjProvider;
 use App\Services\Admin\StatusRotinas;
 use App\Services\Asaas\AsaasClient;
 use App\Services\Bens\IndiciosEsvaziamento;
+use App\Services\Bens\InpiAtivosLookup;
 use App\Services\Bens\MarcasLookup;
 use App\Services\Contratos\ContratosPublicos;
 use App\Services\Graph\OwnershipGraphService;
@@ -77,6 +78,10 @@ class AppServiceProvider extends ServiceProvider
         ));
 
         $this->app->singleton(MarcasLookup::class, fn (): MarcasLookup => new MarcasLookup(
+            connection: (string) config('cnpj.providers.local.connection', 'cnpj'),
+        ));
+
+        $this->app->singleton(InpiAtivosLookup::class, fn (): InpiAtivosLookup => new InpiAtivosLookup(
             connection: (string) config('cnpj.providers.local.connection', 'cnpj'),
         ));
 

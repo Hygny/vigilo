@@ -13,6 +13,7 @@ informados pelos próprios fornecedores; **nada foi contratado**.
 | Portal da Transparência (contratos por fornecedor) | contratos públicos, créditos a receber | API, cache 24 h |
 | ANAC (Registro Aeronáutico Brasileiro) | aeronaves (bens) | cópia local no app (diária) |
 | INPI (marcas, titular PJ) | marcas registradas (bens) | base CNPJ na VM (semanal) |
+| INPI (patentes, desenhos industriais e programas de computador, titular PJ atual) | propriedade industrial (bens); estado pelos despachos da RPI | base CNPJ na VM (semanal, `inpi-ativos.sh`, verbo `inpi-ativos`) |
 | ANM (Cadastro Mineiro, titular PJ) | direitos minerários (bens) | cópia local no app (diária, `vigilo:fontes-bens anm`) |
 | ANEEL (agentes de geração + SIGA) | participação em usinas (bens) | cópia local no app (diária, `vigilo:fontes-bens aneel`) |
 | CVM (Formulário de Referência) | ações diretas em companhias abertas, participações declaradas | cópia local no app (diária, `vigilo:fontes-bens cvm`) |

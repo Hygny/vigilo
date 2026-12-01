@@ -49,6 +49,7 @@ final class StatusRotinas
             $this->simples(MaintenanceRun::KIND_DEVEDORES, 'Monitoramento de devedoras (alertas)', 'move_down', SweepDevedores::HORARIOS),
             $this->buscaPessoas(),
             $this->marcasInpi(),
+            $this->inpiAtivos(),
         ];
     }
 
@@ -141,15 +142,27 @@ final class StatusRotinas
      */
     private function marcasInpi(): RotinaStatus
     {
-        $run = MaintenanceRun::ultima(MaintenanceRun::KIND_MARCAS_INPI);
-        $carga = Tentar::ouNull(fn (): ?object => DB::connection($this->connection)->table('inpi_cargas')->orderByDesc('carregado_em')->first(['marcas', 'carregado_em']));
+        return $this->copiaInpi(MaintenanceRun::KIND_MARCAS_INPI, 'inpi_cargas', 'marcas', 'marcas de empresas', 'Marcas do INPI (cópia)', 'verified');
+    }
+
+    /** Patentes, desenhos e programas do INPI (mesma rotina semanal, `vigilo:rotina inpi_ativos`). */
+    private function inpiAtivos(): RotinaStatus
+    {
+        return $this->copiaInpi(MaintenanceRun::KIND_INPI_ATIVOS, 'inpi_ativos_cargas', 'linhas', 'registros de empresas', 'Patentes, desenhos e programas do INPI (cópia)', 'lightbulb');
+    }
+
+    /** Linha de uma cópia semanal do INPI na base CNPJ: a rodada registrada + o tamanho/data da cópia. */
+    private function copiaInpi(string $kind, string $tabela, string $coluna, string $unidade, string $nome, string $icone): RotinaStatus
+    {
+        $run = MaintenanceRun::ultima($kind);
+        $carga = Tentar::ouNull(fn (): ?object => DB::connection($this->connection)->table($tabela)->orderByDesc('carregado_em')->first([$coluna, 'carregado_em']));
         $copia = $carga !== null
-            ? number_format((int) $carga->marcas, 0, ',', '.').' marcas de empresas, cópia de '.Carbon::parse((string) $carga->carregado_em)->format('d/m/Y').'. '
+            ? number_format((int) $carga->{$coluna}, 0, ',', '.').' '.$unidade.', cópia de '.Carbon::parse((string) $carga->carregado_em)->format('d/m/Y').'. '
             : '';
 
         return new RotinaStatus(
-            nome: 'Marcas do INPI (cópia)',
-            icone: 'verified',
+            nome: $nome,
+            icone: $icone,
             situacao: $run === null && $carga !== null ? $this->idadeDaCopia(Carbon::parse((string) $carga->carregado_em)) : $this->situacao($run, self::SEMANAL_HORAS),
             ultimaEm: $run?->finished_at,
             detalhe: trim($copia.($run->message ?? '')) ?: null,

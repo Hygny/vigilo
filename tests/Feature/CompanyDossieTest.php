@@ -292,6 +292,22 @@ it('includes the recovery sections and degrades each one when its source is down
     expect(substr_count($html, 'não consultado'))->toBeGreaterThanOrEqual(4);
 });
 
+it('lists the patents, designs and software in force in the PDF', function () {
+    useCnpjSqlite();
+    createInpiTables();
+    seedRegistroInpi('11222333000181', 'patente', 'PI0000002', 'em_vigor', 'MOTOR DE COMBUSTÃO');
+    seedRegistroInpi('11222333000181', 'patente', 'PI0000001', 'pedido', 'FREIO REGENERATIVO');
+    $org = Organization::factory()->create();
+    $company = MonitoredCompany::factory()->for(Portfolio::factory()->for($org))->create(['cnpj' => '11222333000181']);
+
+    $html = dossieHtml($company, User::factory()->for($org)->create());
+
+    expect($html)->toContain('Patentes (INPI)')
+        ->toContain('1 em vigor · 1 pedido(s)')
+        ->toContain('Patente (invenção) nº PI0000002 — MOTOR DE COMBUSTÃO (patente concedida)')
+        ->not->toContain('nº PI0000001'); // pedido: só contado
+});
+
 it('lists mining rights, power plants, listed shares and BNDES contracts in the PDF', function () {
     $org = Organization::factory()->create();
     $company = MonitoredCompany::factory()->for(Portfolio::factory()->for($org))->create(['cnpj' => '11222333000181']);

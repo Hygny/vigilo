@@ -50,6 +50,9 @@ final class MaintenanceRun extends Model
     /** Cópia semanal das marcas do INPI na VM (registrada pelo reimport-mensal.sh via vigilo:rotina). */
     public const KIND_MARCAS_INPI = 'marcas_inpi';
 
+    /** Cópia semanal de patentes, desenhos e programas do INPI na VM (vigilo:rotina pelo reimport-mensal.sh). */
+    public const KIND_INPI_ATIVOS = 'inpi_ativos';
+
     /** Cópias locais das fontes abertas de bens (vigilo:fontes-bens) — "fonte_{nome}". */
     public const KIND_FONTE_ANM = 'fonte_anm';
 

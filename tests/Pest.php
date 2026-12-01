@@ -126,6 +126,40 @@ function createInpiTables(): void
         $t->bigInteger('marcas');
         $t->timestamp('carregado_em')->nullable();
     });
+
+    // Patentes, desenhos e programas (deploy/cnpj-db/bin/inpi-ativos.sh).
+    $schema->create('inpi_ativos', function (Blueprint $t): void {
+        $t->string('tipo');
+        $t->string('numero_inpi');
+        $t->string('cnpj');
+        $t->string('cnpj_basico')->index();
+        foreach (['natureza', 'titulo', 'data_deposito', 'data_concessao', 'prazo_ate'] as $c) {
+            $t->string($c)->nullable();
+        }
+        $t->string('estado');
+    });
+
+    $schema->create('inpi_ativos_cargas', function (Blueprint $t): void {
+        $t->string('versao')->primary();
+        $t->bigInteger('linhas');
+        $t->timestamp('carregado_em')->nullable();
+    });
+}
+
+/** Uma patente, desenho ou programa do INPI de titular PJ (e a carga, se ainda não houver). */
+function seedRegistroInpi(string $cnpj, string $tipo, string $numero, string $estado, ?string $titulo = null, ?string $deposito = '2020-01-01', ?string $prazoAte = null, ?string $concessao = null): void
+{
+    $db = DB::connection('cnpj');
+
+    if (! $db->table('inpi_ativos_cargas')->exists()) {
+        $db->table('inpi_ativos_cargas')->insert(['versao' => 'v1', 'linhas' => 1, 'carregado_em' => '2026-11-30 12:00:00']);
+    }
+
+    $db->table('inpi_ativos')->insert([
+        'tipo' => $tipo, 'numero_inpi' => $numero, 'cnpj' => $cnpj, 'cnpj_basico' => substr($cnpj, 0, 8),
+        'natureza' => $tipo === 'patente' ? 'invenção' : null, 'titulo' => $titulo, 'data_deposito' => $deposito, 'estado' => $estado,
+        'prazo_ate' => $prazoAte, 'data_concessao' => $concessao,
+    ]);
 }
 
 /** Uma marca do INPI de titular PJ (e a carga, se ainda não houver). */

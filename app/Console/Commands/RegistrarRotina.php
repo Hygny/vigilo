@@ -17,14 +17,14 @@ use Illuminate\Console\Command;
 final class RegistrarRotina extends Command
 {
     protected $signature = 'vigilo:rotina
-        {tipo : backup | marcas_inpi}
+        {tipo : backup | marcas_inpi | inpi_ativos}
         {resultado : ok|fail}
         {--message= : Mensagem curta (o que aconteceu)}';
 
     protected $description = 'Registra o resultado de uma rotina externa ao app (ex.: backup) para o card de Rotinas do /admin.';
 
     /** Só as rotinas externas: as internas registram pelo próprio comando. */
-    private const TIPOS = [MaintenanceRun::KIND_BACKUP, MaintenanceRun::KIND_MARCAS_INPI];
+    private const TIPOS = [MaintenanceRun::KIND_BACKUP, MaintenanceRun::KIND_MARCAS_INPI, MaintenanceRun::KIND_INPI_ATIVOS];
 
     public function handle(): int
     {

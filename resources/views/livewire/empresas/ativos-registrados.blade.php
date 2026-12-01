@@ -1,6 +1,7 @@
-{{-- Direitos e ativos registrados (ANM, ANEEL, CVM, BNDES). Espera $ativos (AtivosReport). --}}
+{{-- Direitos e ativos registrados (ANM, ANEEL, CVM, BNDES, INPI). Espera $ativos (AtivosReport). --}}
 @php
     $DM = \App\DTO\Bens\DireitoMinerario::class;
+    $RI = \App\DTO\Bens\RegistroInpi::class;
     $pct = fn (?float $v): ?string => $v === null ? null : number_format($v, fmod($v, 1.0) === 0.0 ? 0 : 2, ',', '.').'%';
     $reais = fn (?float $v): ?string => $v === null ? null : 'R$ '.number_format($v, 2, ',', '.');
     $data = fn (?string $d): ?string => $d === null ? null : \Illuminate\Support\Carbon::parse($d)->format('d/m/Y');
@@ -12,7 +13,7 @@
         <div class="mb-3 flex items-center gap-2">
             <x-ui.icon name="inventory_2" :size="20" class="text-accent" />
             <h2 class="text-[15px] font-semibold text-ink">Direitos e ativos registrados</h2>
-            <span class="text-[12.5px] text-ink-muted">· mineração, energia, ações e financiamentos</span>
+            <span class="text-[12.5px] text-ink-muted">· mineração, energia, ações, financiamentos e propriedade industrial</span>
         </div>
 
         {{-- Resumo --}}
@@ -26,6 +27,11 @@
             @if ($ativos->acoes->total > 0)
                 <span class="{{ $chip }}">acionista de {{ $ativos->acoes->total }} companhia(s) aberta(s)</span>
             @endif
+            @foreach ($RI::TIPOS as $tipoInpi)
+                @if ($ativos->inpiEstado($tipoInpi, $RI::EM_VIGOR) > 0)
+                    <span class="{{ $chip }}">{{ $RI::rotuloResumo($tipoInpi, $ativos->inpiEstado($tipoInpi, $RI::EM_VIGOR)) }}</span>
+                @endif
+            @endforeach
             @if ($ativos->financiamentosAtivos > 0)
                 <span class="{{ $chip }}">{{ $ativos->financiamentosAtivos }} financiamento(s) BNDES ativo(s) · {{ $reais($ativos->valorFinanciamentosAtivos) }}</span>
             @endif
@@ -159,6 +165,39 @@
                 <p class="mt-2 text-[12px] text-ink-muted">Mostrando {{ count($ativos->financiamentos->itens) }} de {{ $ativos->financiamentos->total }} contrato(s) (ativos e mais recentes primeiro).</p>
             @endif
             <p class="mt-2 text-[12px] text-ink-muted">Fonte: BNDES (operações não automáticas, dados abertos){{ $ativos->financiamentos->de ? ' — cópia de '.$data($ativos->financiamentos->de) : '' }}. O projeto mostra o que foi financiado (obras, máquinas, equipamentos); bem dado em garantia real ao BNDES tem ônus. As operações indiretas automáticas são publicadas com o CNPJ mascarado e não aparecem aqui.</p>
+        @endif
+
+        {{-- Patentes, desenhos industriais e programas de computador (INPI) --}}
+        @foreach ($RI::TIPOS as $tipoInpi)
+            @php($secao = $ativos->inpi($tipoInpi))
+            @php($inativos = $ativos->inpiEstado($tipoInpi, $RI::EXTINTO) + $ativos->inpiEstado($tipoInpi, $RI::ARQUIVADO))
+            <h3 class="mb-2 mt-5 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{{ $RI::rotuloTipo($tipoInpi) }} (INPI)</h3>
+            @if (! $secao->consultada())
+                <p class="text-sm text-ink-muted">Cópia do INPI indisponível no momento — não consultado.</p>
+            @elseif ($secao->total === 0)
+                <p class="text-sm text-ink-muted">{{ $RI::rotuloNenhum($tipoInpi) }} em vigor ou pedido em andamento em nome desta empresa{{ $inativos > 0 ? ' ('.$inativos.' extinto(s) ou arquivado(s))' : '' }}.</p>
+            @else
+                <ul class="divide-y divide-line">
+                    @foreach ($secao->itens as $r)
+                        <li class="flex items-start justify-between gap-3 py-2 text-sm">
+                            <span class="min-w-0 flex-1">
+                                <span class="font-medium text-ink">{{ $r->titulo ?? 'Sem título publicado' }}</span>
+                                <span class="block text-[12px] text-ink-muted"><span class="font-mono">nº {{ $r->numero }}</span>{{ $r->natureza && $tipoInpi === $RI::PATENTE ? ' · '.$r->natureza : '' }}{{ $r->dataDeposito ? ' · depósito '.$data($r->dataDeposito) : '' }}{{ $r->dataConcessao ? ' · concedido em '.$data($r->dataConcessao) : '' }}{{ $r->estado === $RI::EM_VIGOR && $r->prazoAte ? ' · protegido até '.$data($r->prazoAte) : '' }}</span>
+                            </span>
+                            <span class="shrink-0 {{ $selo }} {{ $r->estado === $RI::EM_VIGOR ? 'bg-ok-soft text-ok' : 'bg-surface-2 text-ink-2 ring-1 ring-inset ring-line' }}">{{ $r->rotuloEstado() }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+                @if ($secao->truncada())
+                    <p class="mt-2 text-[12px] text-ink-muted">Mostrando {{ count($secao->itens) }} de {{ $secao->total }} (em vigor primeiro).</p>
+                @endif
+                @if ($inativos > 0)
+                    <p class="mt-1 text-[12px] text-ink-muted">+ {{ $inativos }} extinto(s) ou arquivado(s), não listados.</p>
+                @endif
+            @endif
+        @endforeach
+        @if ($ativos->inpi($RI::PATENTE)->consultada())
+            <p class="mt-2 text-[12px] text-ink-muted">Fonte: INPI (dados abertos){{ $ativos->inpi($RI::PATENTE)->de ? ' — cópia de '.$data($ativos->inpi($RI::PATENTE)->de) : '' }}. A situação vem dos despachos publicados na RPI. Patente, registro de desenho industrial e programa registrado são bens móveis e podem ser penhorados; confirme titularidade e situação na consulta do INPI.</p>
         @endif
     </x-ui.card>
 </div>

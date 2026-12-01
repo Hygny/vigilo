@@ -16,6 +16,9 @@
 #   4) Marcas do INPI (titulares PJ), base remota: confere/carrega a versão mais
 #      nova na VM (verbo `inpi`); no-op enquanto a versão publicada for a mesma.
 #      Registra a rodada no card Rotinas (`vigilo:rotina marcas_inpi`).
+#   5) Patentes, desenhos industriais e programas de computador do INPI
+#      (titulares PJ), base remota: mesma lógica, verbo `inpi-ativos`; registra
+#      `vigilo:rotina inpi_ativos`.
 #
 # Ao final (e também quando o reimport aborta) grava uma linha em
 # `maintenance_runs` via `vigilo:maintenance-record`, que o super-admin vê em
@@ -36,7 +39,7 @@
 # CNPJ_REMOTE_SSH (ex.: ubuntu@159.112.186.240) no ~/apps/vigilo/.env, o
 # pipeline e a contagem de processed_files rodam NA VM, via SSH com a chave
 # dedicada ~/.ssh/cnpj_db (comando forçado gateway.sh: verbos `reimport`,
-# `pf-count`, `pgfn` e `inpi`). Re-coleta, normalização e o registro continuam aqui. Sem a
+# `pf-count`, `pgfn`, `inpi` e `inpi-ativos`). Re-coleta, normalização e o registro continuam aqui. Sem a
 # variável, tudo roda neste host como antes.
 #
 # Cron sugerido (toda segunda, 03:00):
@@ -145,13 +148,21 @@ run_pgfn() {
     echo "!! [$(date -Is)] carga da PGFN falhou (código ${rc})"
 }
 
-# Passo (4): marcas do INPI na VM. Falha não desfaz o resto — só fica registrada
-# no card Rotinas do /admin; a cópia anterior segue em uso na VM.
+# Passos (4) e (5): cópias do INPI na VM — marcas (verbo `inpi`) e patentes,
+# desenhos e programas (verbo `inpi-ativos`). Falha não desfaz o resto — só fica
+# registrada no card Rotinas do /admin; a cópia anterior segue em uso na VM.
 run_inpi() {
-    [ -n "$REMOTE_SSH" ] || return 0 # a cópia do INPI só existe na base remota
-    echo "==> [$(date -Is)] marcas do INPI: confere/carrega a versão mais nova na VM"
+    run_copia_inpi inpi marcas_inpi "marcas do INPI"
+    run_copia_inpi inpi-ativos inpi_ativos "patentes, desenhos e programas do INPI"
+}
+
+# run_copia_inpi <verbo do gateway> <rotina do app> <rótulo>
+run_copia_inpi() {
+    [ -n "$REMOTE_SSH" ] || return 0 # as cópias do INPI só existem na base remota
+    local verbo="$1" rotina="$2" rotulo="$3"
+    echo "==> [$(date -Is)] ${rotulo}: confere/carrega a versão mais nova na VM"
     local out rc res msg
-    out="$(remote inpi 2>&1)"
+    out="$(remote "$verbo" 2>&1)"
     rc=$?
     [ -n "$out" ] && printf '%s\n' "$out"
     # Mensagem do card: em sucesso, a última linha de progresso; em falha, o erro
@@ -165,8 +176,8 @@ run_inpi() {
     fi
     msg="$(printf '%s' "$msg" | sed -E 's/^(==>|!!) \[[^]]*\] //' | cut -c1-240)"
     [ "$rc" = 3 ] && msg="VM sem espaço livre em /data — carga do INPI não executada"
-    $COMPOSE exec -T app php artisan vigilo:rotina marcas_inpi "$res" --message="${msg:-código $rc}" \
-        || echo "!! [$(date -Is)] não consegui registrar a rotina do INPI"
+    $COMPOSE exec -T app php artisan vigilo:rotina "$rotina" "$res" --message="${msg:-código $rc}" \
+        || echo "!! [$(date -Is)] não consegui registrar a rotina ${rotina}"
 }
 
 # Base local: sem a senha do Postgres não dá para consultar a base nem

@@ -59,6 +59,8 @@ final class DevedorMonitor
 
     public const FINANCIAMENTO = 'bndes';
 
+    public const PROPRIEDADE_INDUSTRIAL = 'inpi_pi';
+
     /**
      * Rótulo (contagem) de cada tipo de item, na ordem de exibição — fonte única
      * do menu Recuperação e do card da devedora.
@@ -66,6 +68,7 @@ final class DevedorMonitor
     public const ROTULOS_CONTAGEM = [
         self::AERONAVE => 'aeronave(s)',
         self::MARCA => 'marca(s)',
+        self::PROPRIEDADE_INDUSTRIAL => 'patente(s), desenho(s) ou programa(s)',
         self::MINERARIO => 'direito(s) minerário(s)',
         self::USINA => 'usina(s)',
         self::ACAO => 'posição(ões) em companhia aberta',
@@ -99,6 +102,9 @@ final class DevedorMonitor
     /** Itens lidos por fonte nova (no teto a lista pode estar cortada → não compara). */
     private const FONTES_LIMITE = 500;
 
+    /** Patentes, desenhos e programas com valor lidos por devedora (como as marcas). */
+    private const INPI_LIMITE = 3000;
+
     /** @var array<string, string>|null datas das cópias locais, lidas uma vez por consultar() */
     private ?array $referencias = null;
 
@@ -118,6 +124,7 @@ final class DevedorMonitor
         private readonly IndiciosEsvaziamento $indicios,
         private readonly MarcasLookup $marcas,
         private readonly FontesBensLookup $fontes,
+        private readonly InpiAtivosLookup $inpi,
     ) {}
 
     /**
@@ -173,6 +180,7 @@ final class DevedorMonitor
             self::USINA => $this->tentar(fn (): ?array => $this->usinas($company->cnpj), $falhou),
             self::ACAO => $this->tentar(fn (): ?array => $this->acoes($company->cnpj), $falhou),
             self::FINANCIAMENTO => $this->tentar(fn (): ?array => $this->financiamentos($company->cnpj), $falhou),
+            self::PROPRIEDADE_INDUSTRIAL => $this->tentar(fn (): ?array => $this->propriedadeIndustrial($company->cnpj), $falhou),
             // closure (não arrow fn): o erro da base dentro dos indícios precisa chegar ao $falhou de fora
             self::SUCESSORA => $this->tentar(function () use ($company, $marco, &$falhou): ?array {
                 return $this->sucessoras($company->cnpj, $marco, $falhou);
@@ -462,6 +470,36 @@ final class DevedorMonitor
                 $f->projeto !== null ? mb_strimwidth($f->projeto, 0, self::OBJETO, '…') : null,
             ]);
             $out['c'.$f->contrato] = ['descricao' => 'contrato '.$f->contrato.' · '.implode(' · ', $partes), 'grave' => false];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Patente, desenho industrial e programa (INPI): o estado vai na chave — o
+     * pedido que é concedido (vira bem penhorável) também alerta.
+     *
+     * @return array<array-key, array{descricao: string, grave: bool}>|null
+     */
+    private function propriedadeIndustrial(string $cnpj): ?array
+    {
+        if ($this->inpi->referencia() === null) {
+            return null; // cópia do INPI nunca carregada: não se aplica
+        }
+
+        $lista = $this->inpi->ativosDaEmpresa($cnpj, self::INPI_LIMITE);
+
+        if (count($lista) >= self::INPI_LIMITE) {
+            return null; // leitura no teto: pode estar cortada
+        }
+
+        $out = [];
+
+        foreach ($lista as $r) {
+            $out[$r->tipo.':'.$r->numero.':'.$r->estado] = [
+                'descricao' => $r->descricao(),
+                'grave' => false,
+            ];
         }
 
         return $out;

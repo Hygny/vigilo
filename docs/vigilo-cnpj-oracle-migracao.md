@@ -413,6 +413,29 @@ Receita.
 - Fora da cópia (grandes demais e sem uso hoje): `MARCAS_DESPACHOS.csv` (~6 GB)
   e `MARCAS_CLASSIFICACOES_NICE.csv` (~4,3 GB).
 
+### Patentes, desenhos industriais e programas do INPI — 2026-12-01
+
+- **Tabela** `inpi_ativos`: uma linha por (tipo, número, titular) **só de
+  titular pessoa jurídica ATUAL** (sem data de fim de titularidade), sem o nome
+  do titular. Colunas: tipo (`patente`/`desenho`/`programa`), natureza, título,
+  depósito, concessão, `estado` (em_vigor/pedido/extinto/arquivado — do último
+  despacho decisivo publicado na RPI) e `prazo_ate` (o app aplica o corte de
+  vigência na leitura). PK `(tipo, numero_inpi, cnpj)`, índice
+  `idx_inpi_ativos_basico`. `inpi_ativos_cargas` guarda a versão (hash dos
+  Last-Modified dos 11 CSVs) e as contagens por tipo. 1ª carga (2026-12-01):
+  **111.928 patentes, 59.253 desenhos e 54.414 programas**, 52 MB, ~2 a 8 min.
+- **Carga**: `~/cnpj/bin/inpi-ativos.sh` (verbo `inpi-ativos` do `gateway.sh`) —
+  COPY em streaming com `HEADER MATCH` (layout novo aborta), staging UNLOGGED
+  um tipo por vez (pico ~0,8 GB: o `PATENTES_CONTEUDO.csv` traz o resumo),
+  pisos por tipo (mínimo e ≥ 80% da carga anterior **de cada tipo**), troca num
+  átomo (dono `vigilo_app`). No-op enquanto a versão for a já carregada. Saída 3
+  = só falta de espaço em /data. As regras de estado estão no cabeçalho do script.
+- **Agenda**: passo 5 do `deploy/reimport-mensal.sh` (toda segunda, depois das
+  marcas), registrado no card "Rotinas" (`vigilo:rotina inpi_ativos`).
+- **Recarregar à mão**: `ssh ubuntu@159.112.186.240 '~/cnpj/bin/inpi-ativos.sh --force'`.
+- **Testes** (Postgres real, banco descartável `vigilo_inpi_teste`, CSVs de
+  fixture por `file://`): `bash tests/deploy/inpi-ativos.test.sh` na VM.
+
 ## Riscos e mitigação
 
 | Risco | Mitigação |

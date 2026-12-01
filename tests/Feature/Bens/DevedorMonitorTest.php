@@ -609,3 +609,42 @@ it('does not compare mining rights when the list hits the monitor ceiling', func
         ->toContain(DevedorMonitor::USINA)
         ->and(RecuperacaoItem::query()->where('tipo', DevedorMonitor::MINERARIO)->count())->toBe(0);
 });
+
+it('alerts a new patent, design or software of the debtor, and when a pending patent is granted', function () {
+    devBase();
+    seedRegistroInpi('11222333000181', 'patente', 'PI0000001', 'pedido', 'FREIO REGENERATIVO');
+    [$company] = devedora();
+    varrer(); // linha de base: o pedido
+
+    DB::connection('cnpj')->table('inpi_ativos')->where('numero_inpi', 'PI0000001')->update(['estado' => 'em_vigor']);
+    seedRegistroInpi('11222333000181', 'programa', '512026000001', 'em_vigor', 'SISTEMA AURORA');
+    seedRegistroInpi('11222333000181', 'patente', 'PI0000002', 'extinto', 'PATENTE VELHA');
+    varrer();
+
+    expect(alertas($company))->toBe([
+        'Propriedade industrial (INPI): Patente (invenção) nº PI0000001 — FREIO REGENERATIVO (patente concedida)',
+        'Propriedade industrial (INPI): Programa de computador nº 512026000001 — SISTEMA AURORA (registrado)',
+    ]);
+});
+
+it('the INPI type is "not applicable" before its copy is loaded and is not compared at the read ceiling', function () {
+    devBase();
+    DB::connection('cnpj')->table('inpi_ativos')->insert(['tipo' => 'patente', 'numero_inpi' => 'PI0000001', 'cnpj' => '11222333000181', 'cnpj_basico' => '11222333', 'estado' => 'em_vigor']);
+    [$company] = devedora();
+    varrer(); // cópia sem carga registrada: não se aplica (nem linha de base)
+
+    expect($company->fresh()->tiposSincronizados())->not->toContain(DevedorMonitor::PROPRIEDADE_INDUSTRIAL);
+
+    $linhas = [];
+    for ($i = 1; $i < 3000; $i++) {
+        $linhas[] = ['tipo' => 'programa', 'numero_inpi' => sprintf('5120%08d', $i), 'cnpj' => '11222333000181', 'cnpj_basico' => '11222333', 'estado' => 'em_vigor'];
+    }
+    foreach (array_chunk($linhas, 500) as $lote) {
+        DB::connection('cnpj')->table('inpi_ativos')->insert($lote);
+    }
+    seedRegistroInpi('44555666000100', 'patente', 'PI0000009', 'em_vigor'); // registra a carga
+    varrer(); // 3000 com valor = no teto: não compara
+
+    expect($company->fresh()->tiposSincronizados())->not->toContain(DevedorMonitor::PROPRIEDADE_INDUSTRIAL)
+        ->and(RecuperacaoItem::query()->where('tipo', DevedorMonitor::PROPRIEDADE_INDUSTRIAL)->count())->toBe(0);
+});
