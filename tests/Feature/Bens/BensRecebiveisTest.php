@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\DTO\Bens\Marca;
-use App\Livewire\Companies\Show;
+use App\Livewire\Companies\RecuperacaoPagina;
 use App\Livewire\Empresas\BensRecebiveis;
 use App\Models\MaintenanceRun;
 use App\Models\MonitoredCompany;
@@ -213,7 +213,7 @@ it('mounts the card lazily on the portfolio company page and 403/404s outside an
     $org = Organization::factory()->create();
     $company = MonitoredCompany::factory()->for(Portfolio::factory()->for($org))->create(['cnpj' => '11222333000181']);
 
-    Livewire::actingAs(User::factory()->for($org)->create())->test(Show::class, ['company' => $company])
+    Livewire::actingAs(User::factory()->for($org)->create())->test(RecuperacaoPagina::class, ['company' => $company])
         ->assertSeeLivewire(BensRecebiveis::class);
 
     Livewire::actingAs(User::factory()->create(['organization_id' => null]))->test(BensRecebiveis::class, ['cnpj' => '11222333000181'])->assertForbidden();

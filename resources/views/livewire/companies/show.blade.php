@@ -22,6 +22,8 @@
             </div>
         </div>
 
+        <x-empresa.abas :abas="\App\Support\AbasEmpresa::carteira($company, \App\Support\AbasEmpresa::VISAO_GERAL)" />
+
         @if (session('status'))
             <div class="flex items-center gap-2 rounded-btn border border-line bg-surface px-4 py-3 text-sm text-ink-2 shadow-card">
                 <x-ui.icon name="check_circle" :size="18" class="text-ok" />{{ session('status') }}
@@ -64,10 +66,7 @@
 
         <livewire:empresas.contratos-publicos :cnpj="$company->cnpj" lazy />
 
-        {{-- Recuperação de crédito: monitorar como devedora + bens, créditos e indícios de sucessão --}}
-        <livewire:companies.recuperacao :company="$company" />
-        <livewire:empresas.bens-recebiveis :cnpj="$company->cnpj" lazy />
-        <livewire:empresas.indicios-esvaziamento :cnpj="$company->cnpj" :marco="$company->recuperacao_marco?->toDateString()" lazy :key="'esvaziamento-'.$company->id.'-'.($company->recuperacao_marco?->toDateString() ?? 'pgfn')" />
+        {{-- Monitoramento de devedora, bens e indícios de esvaziamento: aba "Recuperação de bens" --}}
 
         {{-- Timeline de mudanças --}}
         <x-ui.card>

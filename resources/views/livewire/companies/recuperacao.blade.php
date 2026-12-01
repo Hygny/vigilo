@@ -22,7 +22,7 @@
             <p class="mt-1 text-[12.5px] text-ink-muted">
                 @if ($company->recuperacao_synced_at)
                     Última checagem em {{ $company->recuperacao_synced_at->timezone(config('risco.sweep.timezone'))->format('d/m/Y H:i') }} —
-                    conhecidos: {{ $contagem[$M::AERONAVE] ?? 0 }} aeronave(s), {{ $contagem[$M::PARTICIPACAO] ?? 0 }} participação(ões), {{ $contagem[$M::CONTRATO] ?? 0 }} contrato(s) vigente(s), {{ $contagem[$M::MARCA] ?? 0 }} marca(s), {{ $contagem[$M::SUCESSORA] ?? 0 }} possível(is) sucessora(s).
+                    conhecidos: {{ $M::resumoConhecidos($contagem) }}.
                 @else
                     Registrando o que ela já tem (sem alertas): os avisos começam com o que surgir a partir de agora.
                 @endif

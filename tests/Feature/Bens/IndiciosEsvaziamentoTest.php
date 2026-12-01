@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\DTO\Esvaziamento\PossivelSucessora;
-use App\Livewire\Companies\Show;
+use App\Livewire\Companies\RecuperacaoPagina;
 use App\Livewire\Empresas\IndiciosEsvaziamento;
 use App\Models\MonitoredCompany;
 use App\Models\Organization;
@@ -285,7 +285,7 @@ it('mounts lazily on the portfolio company page and 403/404s outside an organiza
     $org = Organization::factory()->create();
     $company = MonitoredCompany::factory()->for(Portfolio::factory()->for($org))->create(['cnpj' => '11222333000181']);
 
-    Livewire::actingAs(User::factory()->for($org)->create())->test(Show::class, ['company' => $company])
+    Livewire::actingAs(User::factory()->for($org)->create())->test(RecuperacaoPagina::class, ['company' => $company])
         ->assertSeeLivewire(IndiciosEsvaziamento::class);
 
     Livewire::actingAs(User::factory()->create(['organization_id' => null]))->test(IndiciosEsvaziamento::class, ['cnpj' => '11222333000181'])->assertForbidden();

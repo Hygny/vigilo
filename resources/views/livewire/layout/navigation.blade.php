@@ -18,7 +18,8 @@ new class extends Component
         ['route' => 'dashboard', 'active' => 'dashboard', 'icon' => 'dashboard', 'label' => 'Painel'],
         ['route' => 'portfolios.index', 'active' => 'portfolios.*', 'icon' => 'folder_open', 'label' => 'Portfólios'],
         ['route' => 'alerts.index', 'active' => 'alerts.*', 'icon' => 'notifications', 'label' => 'Alertas'],
-        ['route' => 'empresas.busca', 'active' => ['empresas.*', 'pessoas.*'], 'icon' => 'search', 'label' => 'Busca'],
+        ['route' => 'recuperacao.index', 'active' => ['recuperacao.*', 'companies.recuperacao', 'empresas.recuperacao'], 'icon' => 'account_balance_wallet', 'label' => 'Recuperação'],
+        ['route' => 'empresas.busca', 'active' => ['empresas.busca', 'empresas.perfil', 'empresas.grafo', 'pessoas.*'], 'icon' => 'search', 'label' => 'Busca'],
     ];
 
     if (auth()->user()?->isAdmin()) {

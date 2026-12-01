@@ -15,6 +15,7 @@ use App\Support\Cnpj;
 use App\Support\ConsultaComTimeout;
 use App\Support\RazaoSocial;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -46,6 +47,32 @@ final class DevedorMonitor
     public const SUCESSORA = 'sucessora';
 
     public const MARCA = 'marca';
+
+    /**
+     * Rótulo (contagem) de cada tipo de item, na ordem de exibição — fonte única
+     * do menu Recuperação e do card da devedora.
+     */
+    public const ROTULOS_CONTAGEM = [
+        self::AERONAVE => 'aeronave(s)',
+        self::MARCA => 'marca(s)',
+        self::PARTICIPACAO => 'participação(ões)',
+        self::CONTRATO => 'contrato(s) vigente(s)',
+        self::SUCESSORA => 'possível(is) sucessora(s)',
+    ];
+
+    /**
+     * "2 aeronave(s) · 0 marca(s) · …" a partir das contagens por tipo.
+     *
+     * @param  array<string, int>|Collection<string, int>  $contagem
+     */
+    public static function resumoConhecidos(array|Collection $contagem): string
+    {
+        return implode(' · ', array_map(
+            fn (string $tipo, string $rotulo): string => ((int) ($contagem[$tipo] ?? 0)).' '.$rotulo,
+            array_keys(self::ROTULOS_CONTAGEM),
+            self::ROTULOS_CONTAGEM,
+        ));
+    }
 
     /** Rodadas seguidas sem o item até esquecê-lo. */
     private const AUSENCIAS_PARA_ESQUECER = 3;

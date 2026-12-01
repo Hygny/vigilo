@@ -11,17 +11,20 @@ use App\Livewire\Admin\Users;
 use App\Livewire\Alerts\Inbox;
 use App\Livewire\Billing\Index as Billing;
 use App\Livewire\Companies\Graph as CompanyGraph;
+use App\Livewire\Companies\RecuperacaoPagina as CompanyRecuperacao;
 use App\Livewire\Companies\Show as CompanyShow;
 use App\Livewire\Dashboard;
 use App\Livewire\Empresas\Busca as EmpresasBusca;
 use App\Livewire\Empresas\Grafo as EmpresasGrafo;
 use App\Livewire\Empresas\Perfil as EmpresasPerfil;
+use App\Livewire\Empresas\Recuperacao as EmpresasRecuperacao;
 use App\Livewire\Integrations\Index as Integrations;
 use App\Livewire\Pessoas\Busca as PessoasBusca;
 use App\Livewire\Pessoas\Grafo as PessoasGrafo;
 use App\Livewire\Pessoas\Perfil as PessoasPerfil;
 use App\Livewire\Portfolios\Index as PortfolioIndex;
 use App\Livewire\Portfolios\Show as PortfolioShow;
+use App\Livewire\Recuperacao\Index as RecuperacaoIndex;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -34,6 +37,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('companies/{company}', CompanyShow::class)->name('companies.show');
     Route::get('companies/{company}/grafo', CompanyGraph::class)->name('companies.graph');
+    Route::get('companies/{company}/recuperacao', CompanyRecuperacao::class)->name('companies.recuperacao');
     Route::get('companies/{company}/dossie', CompanyDossieController::class)->name('companies.dossie');
 
     Route::get('alerts', Inbox::class)->name('alerts.index');
@@ -42,6 +46,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('empresas', EmpresasBusca::class)->name('empresas.busca');
     Route::get('empresas/{cnpj}', EmpresasPerfil::class)->where('cnpj', '[0-9]{14}')->name('empresas.perfil');
     Route::get('empresas/{cnpj}/grafo', EmpresasGrafo::class)->where('cnpj', '[0-9]{14}')->name('empresas.grafo');
+    Route::get('empresas/{cnpj}/recuperacao', EmpresasRecuperacao::class)->where('cnpj', '[0-9]{14}')->name('empresas.recuperacao');
+
+    Route::get('recuperacao', RecuperacaoIndex::class)->name('recuperacao.index');
 
     // Busca de PESSOAS (sócios) por nome. A página da pessoa vai pela chave opaca
     // (uuid) — nome e CPF mascarado nunca na URL.

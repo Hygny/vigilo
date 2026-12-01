@@ -4,43 +4,19 @@
             <x-ui.icon name="arrow_back" :size="17" />Voltar à busca
         </a>
 
-        @if ($limitado)
-            <div class="flex items-start gap-2 rounded-btn border border-line bg-surface px-4 py-3 text-sm text-ink-2 shadow-card">
-                <x-ui.icon name="hourglass_top" :size="18" class="mt-0.5 text-ink-muted" />Muitos perfis abertos em pouco tempo. Aguarde um minuto e recarregue a página.
-            </div>
-        @elseif ($indisponivel)
-            <div class="flex items-start gap-2 rounded-btn border border-line bg-surface px-4 py-3 text-sm text-ink-2 shadow-card">
-                <x-ui.icon name="cloud_off" :size="18" class="mt-0.5 text-ink-muted" />Base CNPJ indisponível no momento. Tente novamente em instantes.
-            </div>
-        @elseif ($empresa === null)
-            <x-ui.card class="p-[22px]">
-                <h1 class="text-[20px] font-bold text-ink">CNPJ não encontrado</h1>
-                <p class="mt-1 text-sm text-ink-muted">O CNPJ <span class="font-mono">{{ $formatado }}</span> não está na base da Receita Federal.</p>
-            </x-ui.card>
-        @else
-            @php($razao = \App\Support\RazaoSocial::exibir($empresa->razaoSocial))
-            <div class="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="text-[26px] font-bold tracking-[-0.03em] text-ink">{{ $razao ?? $empresa->nomeFantasia ?? 'Empresa' }}</h1>
-                        @if ($empresa->situacao !== '')
-                            <x-ui.badge :tone="$empresa->situacao === 'ATIVA' ? 'ok' : 'crit'">{{ $empresa->situacao }}</x-ui.badge>
-                        @endif
-                    </div>
-                    @if ($empresa->nomeFantasia && $empresa->nomeFantasia !== $razao)
-                        <p class="mt-0.5 text-sm text-ink-2">{{ $empresa->nomeFantasia }}</p>
-                    @endif
-                    <p class="mt-1 font-mono text-sm text-ink-muted">{{ $formatado }}</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    @if ($monitorada)
-                        <x-ui.button :href="route('companies.show', $monitorada)" icon="visibility" wire:navigate>Ver na carteira</x-ui.button>
-                        <x-ui.button :href="route('companies.graph', $monitorada)" variant="secondary" icon="hub" wire:navigate>Grafo societário</x-ui.button>
-                    @else
-                        <x-ui.button :href="route('empresas.grafo', $cnpj)" variant="secondary" icon="hub" wire:navigate>Grafo societário</x-ui.button>
-                    @endif
-                </div>
-            </div>
+        <x-empresa.cabecalho-publico :empresa="$empresa" :formatado="$formatado" :limitado="$limitado" :indisponivel="$indisponivel">
+            <x-slot:acoes>
+                @if ($monitorada)
+                    <x-ui.button :href="route('companies.show', $monitorada)" icon="visibility" wire:navigate>Ver na carteira</x-ui.button>
+                    <x-ui.button :href="route('companies.graph', $monitorada)" variant="secondary" icon="hub" wire:navigate>Grafo societário</x-ui.button>
+                @else
+                    <x-ui.button :href="route('empresas.grafo', $cnpj)" variant="secondary" icon="hub" wire:navigate>Grafo societário</x-ui.button>
+                @endif
+            </x-slot:acoes>
+        </x-empresa.cabecalho-publico>
+
+        @if (! $limitado && ! $indisponivel && $empresa !== null)
+            <x-empresa.abas :abas="\App\Support\AbasEmpresa::publica($cnpj, \App\Support\AbasEmpresa::VISAO_GERAL)" />
 
             @if (session('status'))
                 <div class="flex items-center gap-2 rounded-btn border border-line bg-surface px-4 py-3 text-sm text-ink-2 shadow-card">
@@ -74,11 +50,7 @@
             {{-- Contratos públicos (fornecedora do governo federal), consultados na hora: lazy --}}
             <livewire:empresas.contratos-publicos :cnpj="$cnpj" lazy :key="'contratos-'.$cnpj" />
 
-            {{-- Bens e recebíveis (recuperação de crédito): lazy --}}
-            <livewire:empresas.bens-recebiveis :cnpj="$cnpj" lazy :key="'bens-'.$cnpj" />
-
-            {{-- Indícios de esvaziamento e sucessão (o que mudou depois da dívida): lazy --}}
-            <livewire:empresas.indicios-esvaziamento :cnpj="$cnpj" lazy :key="'esvaziamento-'.$cnpj" />
+            {{-- Bens, dívida ativa e indícios de esvaziamento: aba "Recuperação de bens" --}}
 
             {{-- Dados cadastrais --}}
             <x-ui.card class="p-[22px]">

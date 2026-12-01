@@ -8,6 +8,7 @@ use App\Livewire\Empresas\ContratosPublicos;
 use App\Livewire\Empresas\IndiciosEsvaziamento;
 use App\Livewire\Empresas\Perfil;
 use App\Livewire\Empresas\PerfilEstrutura;
+use App\Livewire\Empresas\Recuperacao;
 use App\Livewire\Empresas\RiscoPerfil;
 use App\Models\MonitoredCompany;
 use App\Models\Organization;
@@ -361,13 +362,13 @@ it('mounts the company structure lazily and keeps it out of the profile re-rende
 it('mounts the assets & receivables card lazily on the public profile', function () {
     seedPerfilBase();
 
-    Livewire::actingAs(perfilUser())->test(Perfil::class, ['cnpj' => '11222333000181'])
+    Livewire::actingAs(perfilUser())->test(Recuperacao::class, ['cnpj' => '11222333000181'])
         ->assertSeeLivewire(BensRecebiveis::class);
 });
 
 it('mounts the asset-stripping signals card lazily on the public profile', function () {
     seedPerfilBase();
 
-    Livewire::actingAs(perfilUser())->test(Perfil::class, ['cnpj' => '11222333000181'])
+    Livewire::actingAs(perfilUser())->test(Recuperacao::class, ['cnpj' => '11222333000181'])
         ->assertSeeLivewire(IndiciosEsvaziamento::class);
 });

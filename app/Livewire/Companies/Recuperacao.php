@@ -46,6 +46,7 @@ class Recuperacao extends Component
 
         SincronizarDevedorJob::dispatch($this->company->id);
         session()->flash('status', $nova ? 'Devedora monitorada: a partir de agora avisamos de bens, créditos e possíveis sucessoras novos.' : 'Monitoramento atualizado.');
+        $this->dispatch('recuperacao-atualizada');
     }
 
     public function desativar(DevedorMonitor $monitor): void
@@ -55,6 +56,7 @@ class Recuperacao extends Component
         $monitor->desmarcar($this->company);
         $this->data = '';
         session()->flash('status', 'Monitoramento de devedora desligado.');
+        $this->dispatch('recuperacao-atualizada');
     }
 
     public function render(): View

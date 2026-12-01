@@ -6,7 +6,7 @@ use App\Enums\ChangeType;
 use App\Enums\Severity;
 use App\Jobs\SincronizarDevedorJob;
 use App\Livewire\Companies\Recuperacao;
-use App\Livewire\Companies\Show;
+use App\Livewire\Companies\RecuperacaoPagina;
 use App\Livewire\Empresas\IndiciosEsvaziamento;
 use App\Models\ChangeEvent;
 use App\Models\CompanySnapshot;
@@ -285,7 +285,7 @@ it('forbids another organization and is mounted on the portfolio page with the d
 
     Livewire::actingAs(User::factory()->for(Organization::factory())->create())->test(Recuperacao::class, ['company' => $company])->assertForbidden();
 
-    Livewire::actingAs($user)->test(Show::class, ['company' => $company->fresh()])
+    Livewire::actingAs($user)->test(RecuperacaoPagina::class, ['company' => $company->fresh()])
         ->assertSeeLivewire(Recuperacao::class)
         ->assertSeeLivewire(IndiciosEsvaziamento::class);
 
