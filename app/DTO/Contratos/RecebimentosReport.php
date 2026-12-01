@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\DTO\Contratos;
 
+use Illuminate\Support\Str;
+
 /**
  * Dinheiro do governo federal para a empresa, do Portal da Transparência:
  * pagamentos recebidos nos últimos meses (por órgão e mês), convênios como
@@ -63,7 +65,7 @@ final readonly class RecebimentosReport
     /**
      * Quem paga: por unidade gestora, maior total primeiro.
      *
-     * `orgao` vem nulo quando repete o nome da unidade gestora (só muda a caixa).
+     * `orgao` vem nulo quando repete o nome da unidade gestora (só muda caixa ou acento).
      *
      * @return list<array{chave: string, ug: ?string, orgao: ?string, orgaoSuperior: ?string, total: float, ultimoMes: int, meses: int}>
      */
@@ -83,7 +85,7 @@ final readonly class RecebimentosReport
         $lista = array_map(fn (array $g): array => [
             'chave' => (string) $g['chave'],
             'ug' => $g['ug'],
-            'orgao' => $g['orgao'] !== null && mb_strtolower((string) $g['orgao']) !== mb_strtolower((string) $g['ug']) ? $g['orgao'] : null,
+            'orgao' => $g['orgao'] !== null && self::comparavel($g['orgao']) !== self::comparavel($g['ug']) ? $g['orgao'] : null,
             'orgaoSuperior' => $g['orgaoSuperior'],
             'total' => $g['total'],
             'ultimoMes' => $g['ultimoMes'],
@@ -93,6 +95,12 @@ final readonly class RecebimentosReport
         usort($lista, fn (array $a, array $b): int => [$b['total'], $b['ultimoMes']] <=> [$a['total'], $a['ultimoMes']]);
 
         return $lista;
+    }
+
+    /** Nome sem caixa nem acento ("UNIVERSIDADE FEDERAL DO PARANA" = "Universidade Federal do Paraná"). */
+    private static function comparavel(?string $nome): string
+    {
+        return Str::lower(Str::ascii(trim((string) $nome)));
     }
 
     /** @return list<ConvenioPublico> */

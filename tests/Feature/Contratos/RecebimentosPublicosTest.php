@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\DTO\Contratos\ConvenioPublico;
+use App\DTO\Contratos\RecebimentosReport;
+use App\DTO\Contratos\RecursoRecebido;
 use App\Livewire\Companies\RecuperacaoPagina;
 use App\Livewire\Empresas\RecebimentosPublicos as RecebimentosCard;
 use App\Models\MonitoredCompany;
@@ -247,4 +249,13 @@ it('does not count a rescinded agreement as in force even with a future end date
     $vivo = new ConvenioPublico('2', 'Objeto', 'Órgão', 'EM EXECUÇÃO', 10.0, 10.0, '2024-01-01', '2099-12-31');
 
     expect($c->vigente())->toBeFalse()->and($vivo->vigente())->toBeTrue();
+});
+
+it('does not repeat the body name when it only differs from the paying unit by case or accents', function () {
+    $r = new RecebimentosReport('11222333000181', true, true, recursos: [
+        new RecursoRecebido(202611, '153079', 'UNIVERSIDADE FEDERAL DO PARANA', '26241', 'Universidade Federal do Paraná', 'Ministério da Educação', 10.0),
+        new RecursoRecebido(202611, '155001', 'HOSPITAL UNIVERSITARIO', '26443', 'Ebserh', 'Ministério da Educação', 5.0),
+    ]);
+
+    expect(array_column($r->pagadores(), 'orgao'))->toBe([null, 'Ebserh']);
 });
