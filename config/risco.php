@@ -99,6 +99,27 @@ return [
         'prazo_segundos' => (int) env('CONTRATOS_PRAZO_SEGUNDOS', 20),
     ],
 
+    /*
+    | Recebimentos do governo federal (recuperação de crédito): resumo do CNPJ
+    | (`pessoa-juridica`), pagamentos recebidos por órgão e mês
+    | (`despesas/recursos-recebidos`) e convênios como convenente — mesma
+    | chave e mesmo teto da API que os contratos. Só lê o que o resumo diz que
+    | existe; cacheado por `cache_minutos` (só resultado bom).
+    */
+    'recebimentos' => [
+        'meses' => (int) env('RECEBIMENTOS_MESES', 12),
+
+        'max_paginas' => (int) env('RECEBIMENTOS_MAX_PAGINAS', 20),
+
+        'max_paginas_convenios' => (int) env('RECEBIMENTOS_MAX_PAGINAS_CONVENIOS', 10),
+
+        'cache_minutos' => (int) env('RECEBIMENTOS_CACHE_MINUTOS', 1440),
+
+        'falha_minutos' => (int) env('RECEBIMENTOS_FALHA_MINUTOS', 5),
+
+        'prazo_segundos' => (int) env('RECEBIMENTOS_PRAZO_SEGUNDOS', 20),
+    ],
+
     // "Risco ao redor" (empresas ligadas × PGFN/sanção/Lista Suja): cache curto
     // por CNPJ do resultado completo (0 desliga).
     'ao_redor' => [

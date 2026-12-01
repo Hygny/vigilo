@@ -6,6 +6,7 @@ namespace App\Services\Dossie;
 
 use App\DTO\Bens\AtivosReport;
 use App\DTO\Bens\BensReport;
+use App\DTO\Contratos\RecebimentosReport;
 use App\DTO\Esvaziamento\EsvaziamentoReport;
 use App\DTO\Graph\OwnershipGraph;
 use App\DTO\Graph\Participacao;
@@ -17,6 +18,7 @@ use App\Models\MonitoredCompany;
 use App\Services\Bens\AtivosRegistrados;
 use App\Services\Bens\BensRecebiveis;
 use App\Services\Bens\IndiciosEsvaziamento;
+use App\Services\Contratos\RecebimentosPublicos;
 use App\Services\Graph\OwnershipGraphService;
 use App\Services\Risco\PgfnLookup;
 use App\Services\Risco\RiscoAoRedor;
@@ -37,7 +39,8 @@ use Throwable;
  * filiais + histórico cadastral + Lista Suja + dívida ativa + sanções (CGU) +
  * contratos públicos + bens e recebíveis (aeronaves, marcas, participações,
  * créditos a receber) + direitos e ativos registrados (ANM, ANEEL, CVM, BNDES)
- * + indícios de esvaziamento e sucessão. Cada seção vem do
+ * + recebimentos do governo federal (quem paga, convênios) + indícios de
+ * esvaziamento e sucessão. Cada seção vem do
  * MESMO serviço da tela correspondente e degrada sozinha (o PDF nunca deixa de
  * sair por uma fonte fora). Render via dompdf (PHP puro, sem navegador).
  */
@@ -45,6 +48,9 @@ final class DossieGenerator
 {
     /** Eventos do histórico cadastral no PDF (os mais recentes). */
     private const HISTORICO_LIMITE = 20;
+
+    /** Prazo das leituras extras do Portal no PDF (o card tem 20 s; aqui divide a requisição). */
+    private const PRAZO_PORTAL_SEGUNDOS = 8;
 
     /** Participações listadas no PDF (lista completa até aqui; acima, "N de M"). */
     private const PARTICIPACOES_LIMITE = 300;
@@ -59,6 +65,7 @@ final class DossieGenerator
         private readonly BensRecebiveis $bens,
         private readonly IndiciosEsvaziamento $indicios,
         private readonly AtivosRegistrados $ativos,
+        private readonly RecebimentosPublicos $recebimentos,
     ) {}
 
     public function para(MonitoredCompany $company): DomPdf
@@ -110,6 +117,8 @@ final class DossieGenerator
             'aoRedor' => Tentar::ouNull(fn (): RiscoAoRedorReport => $this->aoRedor->para($company->cnpj)),
             'bens' => Tentar::ouNull(fn (): BensReport => $this->bens->daEmpresa($company->cnpj)),
             'ativos' => Tentar::ouNull(fn (): AtivosReport => $this->ativos->daEmpresa($company->cnpj)),
+            // Prazo curto: os contratos já leem o Portal nesta mesma requisição (DT-34).
+            'recebimentos' => Tentar::ouNull(fn (): RecebimentosReport => $this->recebimentos->para($company->cnpj, self::PRAZO_PORTAL_SEGUNDOS)),
             'indicios' => Tentar::ouNull(fn (): EsvaziamentoReport => $this->indicios->para($company->cnpj, $company->recuperacao_marco?->toDateString())),
             'geradoEm' => Carbon::now(),
         ])->setPaper('a4');

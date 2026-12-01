@@ -286,10 +286,33 @@ it('includes the recovery sections and degrades each one when its source is down
         ->toContain('Indícios de esvaziamento e sucessão')
         ->toContain('Dívida ativa da União indisponível agora')
         ->toContain('Direitos e ativos registrados')
+        ->toContain('Recebimentos do governo federal')
+        ->toContain('Portal da Transparência não consultado agora')
+        ->not->toContain('Nenhum pagamento do governo federal')
         ->not->toContain('Nenhum contrato do Executivo Federal'); // não consultado ≠ nenhum
 
     // Cópias de ANM/ANEEL/CVM/BNDES nunca carregadas: "não consultado" em cada linha.
     expect(substr_count($html, 'não consultado'))->toBeGreaterThanOrEqual(4);
+});
+
+it('lists who paid the company in the PDF (federal receivables)', function () {
+    config()->set('risco.portal.api_key', 'chave-teste');
+    Http::fake(fn (Request $r) => match (true) {
+        str_contains($r->url(), '/pessoa-juridica') => Http::response(['razaoSocial' => 'PADARIA AURORA LTDA', 'favorecidoDespesas' => true, 'convenios' => false]),
+        str_contains($r->url(), '/despesas/recursos-recebidos') && str_contains($r->url(), 'pagina=1') => Http::response([
+            ['anoMes' => 202610, 'codigoPessoa' => '11.222.333/0001-81', 'codigoUG' => '155001', 'nomeUG' => 'HOSPITAL UNIVERSITARIO', 'nomeOrgao' => 'Ebserh', 'nomeOrgaoSuperior' => 'Ministério da Educação', 'valor' => 1000.0],
+        ]),
+        default => Http::response([]),
+    });
+    $org = Organization::factory()->create();
+    $company = MonitoredCompany::factory()->for(Portfolio::factory()->for($org))->create(['cnpj' => '11222333000181']);
+
+    $html = dossieHtml($company, User::factory()->for($org)->create());
+
+    expect($html)->toContain('R$ 1.000,00 recebidos')
+        ->toContain('de 1 unidade(s) pagadora(s)')
+        ->toContain('HOSPITAL UNIVERSITARIO')
+        ->toContain('Ministério da Educação');
 });
 
 it('lists the patents, designs and software in force in the PDF', function () {

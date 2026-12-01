@@ -30,6 +30,8 @@
              (porta 1) em vez de esperar DNS/timeout; quem precisa usa useCnpjSqlite(). -->
         <env name="CNPJ_DB_HOST" value="127.0.0.1"/>
         <env name="CNPJ_DB_PORT" value="1"/>
+        <!-- Nunca a chave real do Portal nos testes (os que precisam configuram e fazem Http::fake). -->
+        <env name="PORTAL_TRANSPARENCIA_API_KEY" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

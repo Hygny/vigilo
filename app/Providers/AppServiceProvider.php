@@ -13,6 +13,7 @@ use App\Services\Bens\IndiciosEsvaziamento;
 use App\Services\Bens\InpiAtivosLookup;
 use App\Services\Bens\MarcasLookup;
 use App\Services\Contratos\ContratosPublicos;
+use App\Services\Contratos\RecebimentosPublicos;
 use App\Services\Graph\OwnershipGraphService;
 use App\Services\Risco\DirtyListLookup;
 use App\Services\Risco\PgfnLookup;
@@ -106,6 +107,16 @@ class AppServiceProvider extends ServiceProvider
             cacheMinutos: (int) config('risco.contratos.cache_minutos', 1440),
             falhaMinutos: (int) config('risco.contratos.falha_minutos', 5),
             prazoSegundos: (int) config('risco.contratos.prazo_segundos', 20),
+        ));
+
+        $this->app->singleton(RecebimentosPublicos::class, fn (): RecebimentosPublicos => new RecebimentosPublicos(
+            portal: $this->app->make(PortalTransparenciaClient::class),
+            meses: max(1, (int) config('risco.recebimentos.meses', 12)),
+            maxPaginas: max(1, (int) config('risco.recebimentos.max_paginas', 20)),
+            maxPaginasConvenios: max(1, (int) config('risco.recebimentos.max_paginas_convenios', 10)),
+            cacheMinutos: (int) config('risco.recebimentos.cache_minutos', 1440),
+            falhaMinutos: (int) config('risco.recebimentos.falha_minutos', 5),
+            prazoSegundos: (int) config('risco.recebimentos.prazo_segundos', 20),
         ));
 
         $this->app->singleton(IndiciosEsvaziamento::class, fn (): IndiciosEsvaziamento => new IndiciosEsvaziamento(

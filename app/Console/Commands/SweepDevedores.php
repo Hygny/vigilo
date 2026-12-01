@@ -46,6 +46,7 @@ final class SweepDevedores extends Command
         DevedorMonitor::AERONAVE => 'Aeronave',
         DevedorMonitor::PARTICIPACAO => 'Participação societária',
         DevedorMonitor::CONTRATO => 'Contrato federal vigente',
+        DevedorMonitor::PAGADOR => 'Novo órgão pagador (governo federal)',
         DevedorMonitor::SUCESSORA => 'Possível sucessora',
         DevedorMonitor::MARCA => 'Marca (INPI)',
         DevedorMonitor::MINERARIO => 'Direito minerário (ANM)',

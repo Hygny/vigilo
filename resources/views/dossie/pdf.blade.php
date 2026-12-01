@@ -226,6 +226,28 @@
         </ul>
     @endif
 
+    <h2>Recebimentos do governo federal</h2>
+    @if ($recebimentos === null || ! $recebimentos->configurado || ! $recebimentos->disponivel)
+        <p class="muted">Portal da Transparência não consultado agora.</p>
+    @else
+        @php($RR = \App\DTO\Contratos\RecursoRecebido::class)
+        @if (($recebimentos->recursos ?? []) === [] && $recebimentos->recursosTruncados)
+            <p class="muted">A leitura dos pagamentos bateu no limite sem localizar registros deste CNPJ — consulte o Portal da Transparência.</p>
+        @elseif (($recebimentos->recursos ?? []) === [])
+            <p>Nenhum pagamento do governo federal a este CNPJ{{ $recebimentos->deAnoMes ? ' de '.$RR::mesFormatado($recebimentos->deAnoMes).' a '.$RR::mesFormatado((int) $recebimentos->ateAnoMes) : '' }}.</p>
+        @else
+            <p>{{ $recebimentos->recursosTruncados ? 'Ao menos ' : '' }}{{ 'R$ '.number_format($recebimentos->totalRecebido(), 2, ',', '.') }} recebidos de {{ $RR::mesFormatado((int) $recebimentos->deAnoMes) }} a {{ $RR::mesFormatado((int) $recebimentos->ateAnoMes) }}, de {{ count($recebimentos->pagadores()) }} unidade(s) pagadora(s) — crédito a penhorar na fonte pagadora.</p>
+            <ul>
+                @foreach (array_slice($recebimentos->pagadores(), 0, \App\Livewire\Empresas\RecebimentosPublicos::MOSTRAR) as $p)
+                    <li>{{ $p['ug'] ?? $p['orgao'] ?? 'Unidade gestora' }} <span class="muted">— {{ 'R$ '.number_format($p['total'], 2, ',', '.') }} em {{ $p['meses'] }} mês(es), último {{ $RR::mesFormatado($p['ultimoMes']) }}{{ $p['orgaoSuperior'] ? ' · '.$p['orgaoSuperior'] : '' }}</span></li>
+                @endforeach
+            </ul>
+        @endif
+        @if ($recebimentos->conveniosVigentes() !== [])
+            <p>{{ count($recebimentos->conveniosVigentes()) }} convênio(s) vigente(s) como convenente <span class="muted">(recurso de aplicação compulsória em educação, saúde ou assistência social é impenhorável — CPC, art. 833, IX)</span>.</p>
+        @endif
+    @endif
+
     <h2>Bens e recebíveis (onde procurar penhora)</h2>
     @if ($bens === null)
         <p class="muted">Indisponível no momento.</p>

@@ -8,9 +8,11 @@ use App\DTO\Bens\ConsultaDevedor;
 use App\DTO\Bens\DireitoMinerario;
 use App\DTO\Bens\Marca;
 use App\DTO\Contratos\ContratoPublico;
+use App\DTO\Contratos\RecursoRecebido;
 use App\Models\MonitoredCompany;
 use App\Models\RecuperacaoItem;
 use App\Services\Contratos\ContratosPublicos;
+use App\Services\Contratos\RecebimentosPublicos;
 use App\Services\Graph\OwnershipGraphService;
 use App\Support\Cnpj;
 use App\Support\ConsultaComTimeout;
@@ -31,6 +33,8 @@ use Throwable;
  * - marca do INPI (registro em vigor ou pedido em andamento — bem móvel);
  * - direito minerário (ANM), participação em usina (ANEEL), ações em
  *   companhia aberta (CVM) e contrato de financiamento do BNDES;
+ * - órgão federal que passou a pagar a devedora (fonte pagadora — crédito a
+ *   penhorar na fonte), pelo Portal da Transparência;
  * - possível sucessora (empresa surgida depois da dívida, 2+ sinais).
  *
  * Cada tipo só é comparado quando a fonte respondeu COMPLETA (lista inteira,
@@ -61,6 +65,8 @@ final class DevedorMonitor
 
     public const PROPRIEDADE_INDUSTRIAL = 'inpi_pi';
 
+    public const PAGADOR = 'pagador';
+
     /**
      * Rótulo (contagem) de cada tipo de item, na ordem de exibição — fonte única
      * do menu Recuperação e do card da devedora.
@@ -74,6 +80,7 @@ final class DevedorMonitor
         self::ACAO => 'posição(ões) em companhia aberta',
         self::PARTICIPACAO => 'participação(ões)',
         self::CONTRATO => 'contrato(s) vigente(s)',
+        self::PAGADOR => 'órgão(s) pagador(es)',
         self::FINANCIAMENTO => 'financiamento(s) do BNDES',
         self::SUCESSORA => 'possível(is) sucessora(s)',
     ];
@@ -125,6 +132,7 @@ final class DevedorMonitor
         private readonly MarcasLookup $marcas,
         private readonly FontesBensLookup $fontes,
         private readonly InpiAtivosLookup $inpi,
+        private readonly RecebimentosPublicos $recebimentos,
     ) {}
 
     /**
@@ -175,6 +183,7 @@ final class DevedorMonitor
             self::AERONAVE => $this->tentar(fn (): ?array => $this->aeronaves($company->cnpj), $falhou),
             self::PARTICIPACAO => $this->tentar(fn (): ?array => $this->participacoes($company->cnpj), $falhou),
             self::CONTRATO => $this->tentar(fn (): ?array => $this->contratos($company->cnpj), $falhou),
+            self::PAGADOR => $this->tentar(fn (): ?array => $this->pagadores($company->cnpj), $falhou),
             self::MARCA => $this->tentar(fn (): ?array => $this->marcas($company->cnpj), $falhou),
             self::MINERARIO => $this->tentar(fn (): ?array => $this->minerarios($company->cnpj), $falhou),
             self::USINA => $this->tentar(fn (): ?array => $this->usinas($company->cnpj), $falhou),
@@ -519,6 +528,39 @@ final class DevedorMonitor
         foreach ($lista as $p) {
             $out[substr($p->cnpj, 0, 8)] = [
                 'descricao' => sprintf('%s (%s) — quotas/ações', $this->nome($p->nome, $p->cnpj), $this->cnpjFormatado($p->cnpj)),
+                'grave' => false,
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Unidades gestoras federais que pagaram a devedora nos últimos meses: uma
+     * nova é uma fonte pagadora nova (crédito a penhorar na fonte).
+     *
+     * @return array<array-key, array{descricao: string, grave: bool}>|null
+     */
+    private function pagadores(string $cnpj): ?array
+    {
+        $report = $this->recebimentos->para($cnpj);
+
+        // Portal sem chave, fora (cache de falha) ou leitura no teto: não compara agora.
+        if (! $report->configurado || ! $report->disponivel || $report->recursosTruncados) {
+            return null;
+        }
+
+        $out = [];
+
+        foreach ($report->pagadores() as $p) {
+            $out['ug:'.$p['chave']] = [
+                'descricao' => sprintf('%s%s — R$ %s em %d mês(es), último %s',
+                    $p['ug'] ?? $p['orgao'] ?? 'Unidade gestora',
+                    $p['ug'] !== null && $p['orgao'] !== null ? ' ('.$p['orgao'].')' : '',
+                    number_format($p['total'], 2, ',', '.'),
+                    $p['meses'],
+                    RecursoRecebido::mesFormatado($p['ultimoMes']),
+                ),
                 'grave' => false,
             ];
         }

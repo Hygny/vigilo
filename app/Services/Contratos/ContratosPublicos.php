@@ -27,12 +27,6 @@ use Throwable;
  */
 final class ContratosPublicos
 {
-    /** Registros por página da API (página com menos = a última). */
-    private const POR_PAGINA = 15;
-
-    /** Páginas pedidas em paralelo por rodada. */
-    private const LOTE = 5;
-
     public function __construct(
         private readonly PortalTransparenciaClient $portal,
         private readonly int $maxPaginas = 40,
@@ -94,38 +88,23 @@ final class ContratosPublicos
         /** @var array<int|string, ContratoPublico> $contratos */
         $contratos = [];
         $raiz = substr($digits, 0, 8);
-        $teto = max(1, $this->maxPaginas);
-        $acabou = false;
-        $inicioEm = microtime(true);
 
-        // A 1ª página sozinha (a empresa comum termina nela: 1 chamada); daí em
-        // diante, lotes paralelos.
-        for ($inicio = 1, $tamanho = 1; $inicio <= $teto && ! $acabou; $inicio += $tamanho, $tamanho = self::LOTE) {
-            if ($inicio > 1 && microtime(true) - $inicioEm > $this->prazoSegundos) {
-                throw PortalUnavailable::unreachable('contratos', 'prazo total de '.$this->prazoSegundos.' s esgotado');
-            }
+        [$registros, $truncado] = PaginasPortal::ler(
+            fn (array $paginas): array => $this->portal->contratosPorFornecedorPaginas($digits, $paginas),
+            $this->maxPaginas,
+            microtime(true),
+            $this->prazoSegundos,
+            'contratos',
+        );
 
-            $lote = $this->portal->contratosPorFornecedorPaginas($digits, range($inicio, min($inicio + $tamanho - 1, $teto)));
-            ksort($lote);
+        foreach ($registros as $r) {
+            $contrato = $this->mapear($r, $raiz);
 
-            foreach ($lote as $registros) {
-                foreach ($registros as $r) {
-                    $contrato = $this->mapear($r, $raiz);
-
-                    if ($contrato !== null) {
-                        $contratos[$contrato->id ?? 'n'.count($contratos)] = $contrato; // dedup pelo id do Portal
-                    }
-                }
-
-                if (count($registros) < self::POR_PAGINA) {
-                    $acabou = true; // última página (as seguintes do lote vêm vazias)
-
-                    break;
-                }
+            if ($contrato !== null) {
+                $contratos[$contrato->id ?? 'n'.count($contratos)] = $contrato; // dedup pelo id do Portal
             }
         }
 
-        $truncado = ! $acabou;
         $lista = array_values($contratos);
         usort($lista, fn (ContratoPublico $a, ContratoPublico $b): int => strcmp((string) $b->dataAssinatura, (string) $a->dataAssinatura));
 

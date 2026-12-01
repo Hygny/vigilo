@@ -24,6 +24,7 @@ use App\Services\Bens\IndiciosEsvaziamento as IndiciosService;
 use App\Services\Bens\MarcasLookup;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -647,4 +648,26 @@ it('the INPI type is "not applicable" before its copy is loaded and is not compa
 
     expect($company->fresh()->tiposSincronizados())->not->toContain(DevedorMonitor::PROPRIEDADE_INDUSTRIAL)
         ->and(RecuperacaoItem::query()->where('tipo', DevedorMonitor::PROPRIEDADE_INDUSTRIAL)->count())->toBe(0);
+});
+
+it('alerts a federal unit that started paying the debtor (a receivable to seize at the source)', function () {
+    devBase();
+    config()->set('risco.portal.api_key', 'chave-teste');
+    $pagamentos = [['anoMes' => 202610, 'codigoPessoa' => '11.222.333/0001-81', 'codigoUG' => '155001', 'nomeUG' => 'HOSPITAL UNIVERSITARIO', 'codigoOrgao' => '26443', 'nomeOrgao' => 'Ebserh', 'nomeOrgaoSuperior' => 'Ministério da Educação', 'valor' => 1000.0]];
+    Http::fake(function (Request $r) use (&$pagamentos) {
+        return match (true) {
+            str_contains($r->url(), '/pessoa-juridica') => Http::response(['razaoSocial' => 'PADARIA AURORA LTDA', 'favorecidoDespesas' => true, 'convenios' => false]),
+            str_contains($r->url(), '/despesas/recursos-recebidos') => Http::response(str_contains($r->url(), 'pagina=1') ? $pagamentos : []),
+            default => Http::response([]),
+        };
+    });
+    [$company] = devedora();
+    varrer(); // linha de base: o hospital
+
+    Cache::flush(); // o Portal tem cache de 24 h
+    $pagamentos[] = ['codigoUG' => '153079', 'nomeUG' => 'UNIVERSIDADE FEDERAL X', 'nomeOrgao' => 'Universidade Federal X', 'valor' => 2500.5, 'anoMes' => 202611] + $pagamentos[0];
+    varrer();
+
+    expect(alertas($company))->toBe(['Novo órgão pagador (governo federal): UNIVERSIDADE FEDERAL X — R$ 2.500,50 em 1 mês(es), último 11/2026'])
+        ->and(RecuperacaoItem::query()->where('tipo', DevedorMonitor::PAGADOR)->pluck('chave')->sort()->values()->all())->toBe(['ug:153079', 'ug:155001']);
 });

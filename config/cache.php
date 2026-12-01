@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\DTO\Contratos\ContratoPublico;
 use App\DTO\Contratos\ContratosReport;
+use App\DTO\Contratos\ConvenioPublico;
+use App\DTO\Contratos\RecebimentosReport;
+use App\DTO\Contratos\RecursoRecebido;
 use App\DTO\Esvaziamento\EsvaziamentoReport;
 use App\DTO\Esvaziamento\MovimentoSocio;
 use App\DTO\Esvaziamento\PossivelSucessora;
@@ -154,6 +157,9 @@ return [
         FonteSancao::class,
         ContratosReport::class,
         ContratoPublico::class,
+        RecebimentosReport::class,
+        RecursoRecebido::class,
+        ConvenioPublico::class,
         RiscoAoRedorReport::class,
         EmpresaLigadaRisco::class,
         EsvaziamentoReport::class,
