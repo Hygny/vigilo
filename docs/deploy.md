@@ -114,6 +114,22 @@ docker compose exec app php artisan tinker
 docker compose exec app php artisan queue:work --once   # normalmente o serviço 'queue' já roda sozinho
 ```
 
+### Mudei o que um importador grava (recarga forçada)
+
+As cargas automáticas são no-op enquanto a versão/trimestre da fonte for a mesma já carregada. Quando um deploy muda **o que** um importador grava (coluna ou tabela nova — ex.: Vigilo interno, fatia 2, que passou a gravar a pessoa física nas tabelas `pf_*` e em `pgfn_dividas_pf`), as tabelas novas ficam vazias até a próxima versão da fonte. Depois do deploy, force a recarga:
+
+```bash
+# VPS (~/apps/vigilo): bens (ANM/ANEEL/CVM/BNDES/INPI) e sanções da CGU
+docker compose exec -T app php artisan vigilo:fontes-bens --forcar
+docker compose exec -T app php artisan vigilo:sancoes-cgu --forcar
+
+# VM da base (ssh ubuntu@159.112.186.240): instalar os scripts novos e recarregar a PGFN
+# (troca atômica; ~40 min; em segundo plano, com log)
+nohup ~/cnpj/bin/pgfn.sh latest --force > ~/pgfn-force.log 2>&1 &
+```
+
+> Os scripts da VM (`deploy/cnpj-db/bin/*`) **não** vão pelo `deploy.sh`: copie-os para `~/cnpj/bin/` (scp para `arquivo.novo` + `mv`, para não trocar um script em execução).
+
 ### Criar/promover um super-admin em produção
 
 ```bash

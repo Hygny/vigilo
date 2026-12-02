@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
 #
 # Carrega a Dívida Ativa da União (PGFN, dados abertos) INTEIRA na base desta
-# VM — tabela `pgfn_dividas`, só devedores pessoa jurídica. Dá o sinal de
-# dívida ativa para QUALQUER CNPJ (API OSINT, grafo, dossiê, carteira).
+# VM — tabela `pgfn_dividas` (devedores pessoa jurídica: o sinal de dívida
+# ativa para QUALQUER CNPJ — API OSINT, grafo, dossiê, carteira) e, desde
+# 2026-12-02 (Vigilo interno), `pgfn_dividas_pf` (devedores pessoa física: a
+# PGFN publica o CPF mascarado — ficam os 6 dígitos do meio + o nome; exibida
+# só a quem pode ver dado sensível). As duas são trocadas na mesma transação.
 #
 # Chamado toda semana pelo reimport-mensal.sh do VPS via SSH (verbo `pgfn` do
 # gateway.sh). A PGFN publica por trimestre: enquanto o trimestre mais novo do
 # CDN já estiver em `pgfn_cargas`, a chamada é um no-op de segundos.
 #
-# Fluxo: detecta o trimestre → baixa os 3 zips → pgfn_carga.py (streaming, só
-# PJ) → COPY numa tabela de CARGA → índice + sanidade → troca atômica com a
-# `pgfn_dividas` → registra em `pgfn_cargas`. A tabela em uso só sai depois que
-# a nova está pronta: falha no meio deixa a carga anterior servindo.
+# Fluxo: detecta o trimestre → baixa os 3 zips → pgfn_carga.py (streaming: PJ
+# no stdout, PF num CSV à parte) → COPY nas tabelas de CARGA → sanidade (pisos
+# de PJ e de PF) → índices → troca atômica das duas → registra em
+# `pgfn_cargas`. As tabelas em uso só saem depois que as novas estão prontas:
+# falha no meio deixa a carga anterior servindo.
 #
 # Uso: pgfn.sh [TRIMESTRE|latest] [--force]
 #   pgfn.sh                      # trimestre mais novo; no-op se já carregado
@@ -26,8 +30,12 @@
 set -euo pipefail
 
 DIR="$(dirname "$(dirname "$(readlink -f "$0")")")"
-BASE_URL="https://dadosabertos.pgfn.gov.br"
-WORK_ROOT="/data/pgfn"
+BASE_URL="${PGFN_BASE_URL:-https://dadosabertos.pgfn.gov.br}"
+WORK_ROOT="${PGFN_WORK_ROOT:-/data/pgfn}"
+# Banco/contêiner/trava (os testes apontam para um banco descartável).
+PG_CONTAINER="${CNPJ_PG_CONTAINER:-cnpj-postgres}"
+PG_DB="${PGFN_DB:-cnpj}"
+LOCK="${PGFN_LOCK:-/tmp/cnpj-pgfn.lock}"
 # Folga para os zips (~1,6 GB) + a tabela nova coexistindo com a antiga, SEM
 # encostar no mínimo de 25 GB que o reimport da Receita exige.
 MIN_FREE_GB="${PGFN_MIN_FREE_GB:-30}"
@@ -35,6 +43,9 @@ MIN_FREE_GB="${PGFN_MIN_FREE_GB:-30}"
 # layout quebrado/download truncado — não troca.
 MIN_ROWS="${PGFN_MIN_ROWS:-1000000}"
 MIN_RATIO_PCT="${PGFN_MIN_RATIO_PCT:-50}"
+# Pessoa física (Vigilo interno, desde 2026-12-02): CPF mascarado — 6 dígitos do
+# meio + nome — em pgfn_dividas_pf, trocada junto com a de PJ.
+MIN_ROWS_PF="${PGFN_MIN_ROWS_PF:-10000}"
 
 QUARTER="${1:-latest}"
 FORCE=0
@@ -43,9 +54,9 @@ FORCE=0
 log() { echo "==> [$(date -Is)] $*"; }
 die() { echo "!! [$(date -Is)] $*" >&2; exit "${2:-1}"; }
 
-psql_cnpj() { docker exec -i cnpj-postgres psql -U cnpj -d cnpj -X -q -v ON_ERROR_STOP=1 "$@"; }
+psql_cnpj() { docker exec -i "$PG_CONTAINER" psql -U cnpj -d "$PG_DB" -X -q -v ON_ERROR_STOP=1 "$@"; }
 
-exec 9>/tmp/cnpj-pgfn.lock
+exec 9>"$LOCK"
 flock -n 9 || { log "outra carga da PGFN já em andamento — saindo"; exit 0; }
 
 psql_cnpj -c "CREATE TABLE IF NOT EXISTS pgfn_cargas (
@@ -53,10 +64,11 @@ psql_cnpj -c "CREATE TABLE IF NOT EXISTS pgfn_cargas (
     inscricoes bigint NOT NULL,
     carregado_em timestamptz NOT NULL DEFAULT now()
 )"
+psql_cnpj -c "SET client_min_messages = warning; ALTER TABLE pgfn_cargas ADD COLUMN IF NOT EXISTS inscricoes_pf bigint"
 
-# Tabela de carga que sobrou de uma rodada que morreu sem passar pelo trap
+# Tabelas de carga que sobraram de uma rodada que morreu sem passar pelo trap
 # (SIGKILL, reboot): ~7 GB que não podem contar contra a checagem de espaço.
-psql_cnpj -c "DROP TABLE IF EXISTS pgfn_dividas_carga" 2>/dev/null
+psql_cnpj -c "DROP TABLE IF EXISTS pgfn_dividas_carga, pgfn_dividas_pf_carga" 2>/dev/null
 
 # Falhou depois de criar a tabela de carga (sanidade, layout, COPY): solta o
 # espaço na hora — os zips ficam para a próxima tentativa não baixar de novo.
@@ -64,8 +76,9 @@ CARGA_CRIADA=0
 limpar_carga() {
     local rc=$?
     if [ "$rc" != 0 ] && [ "$CARGA_CRIADA" = 1 ]; then
-        psql_cnpj -c "DROP TABLE IF EXISTS pgfn_dividas_carga" >/dev/null 2>&1 || true
+        psql_cnpj -c "DROP TABLE IF EXISTS pgfn_dividas_carga, pgfn_dividas_pf_carga" >/dev/null 2>&1 || true
     fi
+    rm -f "${WORK:-/nonexistent}/pf.csv"
     exit "$rc"
 }
 trap limpar_carga EXIT
@@ -138,10 +151,25 @@ for tipo in nao-previdenciario previdenciario fgts; do
     ARGS+=("$tipo=$f")
 done
 
-log "carregando na tabela de carga (só pessoa jurídica)"
+log "carregando nas tabelas de carga (pessoa jurídica e pessoa física)"
 CARGA_CRIADA=1
 psql_cnpj <<'SQL'
-DROP TABLE IF EXISTS pgfn_dividas_carga;
+DROP TABLE IF EXISTS pgfn_dividas_carga, pgfn_dividas_pf_carga;
+CREATE TABLE pgfn_dividas_pf_carga (
+    cpf_meio char(6) NOT NULL,
+    nome text,
+    nome_norm text,
+    uf varchar(2),
+    tipo varchar(20) NOT NULL,
+    tipo_devedor text,
+    numero_inscricao text,
+    tipo_situacao text,
+    situacao text,
+    receita text,
+    data_inscricao date,
+    ajuizado boolean NOT NULL,
+    valor numeric(16, 2)
+);
 CREATE TABLE pgfn_dividas_carga (
     cnpj varchar(14) NOT NULL,
     cnpj_basico varchar(8) NOT NULL,
@@ -156,41 +184,56 @@ CREATE TABLE pgfn_dividas_carga (
     valor numeric(16, 2)
 );
 SQL
-python3 "$DIR/bin/pgfn_carga.py" "${ARGS[@]}" \
+python3 "$DIR/bin/pgfn_carga.py" --pf "$WORK/pf.csv" "${ARGS[@]}" \
     | psql_cnpj -c "\copy pgfn_dividas_carga FROM STDIN WITH (FORMAT csv)"
+psql_cnpj -c "\copy pgfn_dividas_pf_carga FROM STDIN WITH (FORMAT csv)" < "$WORK/pf.csv"
+rm -f "$WORK/pf.csv"
 
 rows="$(psql_cnpj -tAc "SELECT count(*) FROM pgfn_dividas_carga")"
+rows_pf="$(psql_cnpj -tAc "SELECT count(*) FROM pgfn_dividas_pf_carga")"
 prev="$(psql_cnpj -tAc "SELECT inscricoes FROM pgfn_cargas ORDER BY carregado_em DESC LIMIT 1")"
-log "carga com ${rows} inscrições de PJ (anterior: ${prev:-nenhuma})"
+prev_pf="$(psql_cnpj -tAc "SELECT inscricoes_pf FROM pgfn_cargas ORDER BY carregado_em DESC LIMIT 1")"
+log "carga com ${rows} inscrições de PJ (anterior: ${prev:-nenhuma}) e ${rows_pf} de PF (anterior: ${prev_pf:-nenhuma})"
 [ "$rows" -ge "$MIN_ROWS" ] || die "só ${rows} linhas (mínimo ${MIN_ROWS}) — tabela em uso mantida"
 if [ -n "$prev" ] && [ $((rows * 100)) -lt $((prev * MIN_RATIO_PCT)) ]; then
     die "carga nova (${rows}) abaixo de ${MIN_RATIO_PCT}% da anterior (${prev}) — tabela em uso mantida"
+fi
+[ "$rows_pf" -ge "$MIN_ROWS_PF" ] || die "só ${rows_pf} inscrições de PF (mínimo ${MIN_ROWS_PF}) — tabelas em uso mantidas"
+if [ -n "$prev_pf" ] && [ $((rows_pf * 100)) -lt $((prev_pf * MIN_RATIO_PCT)) ]; then
+    die "PF: carga nova (${rows_pf}) abaixo de ${MIN_RATIO_PCT}% da anterior (${prev_pf}) — tabelas em uso mantidas"
 fi
 
 log "indexando e trocando pela tabela em uso"
 # Índice coberto: o resumo por empresa (contagem/soma/ajuizadas) sai só do índice.
 psql_cnpj <<SQL
+SET client_min_messages = warning;
 CREATE INDEX pgfn_dividas_carga_basico ON pgfn_dividas_carga (cnpj_basico) INCLUDE (valor, ajuizado);
+CREATE INDEX pgfn_dividas_pf_carga_pessoa ON pgfn_dividas_pf_carga (cpf_meio, nome_norm) INCLUDE (valor, ajuizado);
 BEGIN;
 DROP TABLE IF EXISTS pgfn_dividas;
 ALTER TABLE pgfn_dividas_carga RENAME TO pgfn_dividas;
 ALTER INDEX pgfn_dividas_carga_basico RENAME TO idx_pgfn_dividas_basico;
-INSERT INTO pgfn_cargas (trimestre, inscricoes) VALUES ('$QUARTER', $rows)
-    ON CONFLICT (trimestre) DO UPDATE SET inscricoes = EXCLUDED.inscricoes, carregado_em = now();
+DROP TABLE IF EXISTS pgfn_dividas_pf;
+ALTER TABLE pgfn_dividas_pf_carga RENAME TO pgfn_dividas_pf;
+ALTER INDEX pgfn_dividas_pf_carga_pessoa RENAME TO idx_pgfn_dividas_pf_pessoa;
+INSERT INTO pgfn_cargas (trimestre, inscricoes, inscricoes_pf) VALUES ('$QUARTER', $rows, $rows_pf)
+    ON CONFLICT (trimestre) DO UPDATE SET inscricoes = EXCLUDED.inscricoes, inscricoes_pf = EXCLUDED.inscricoes_pf, carregado_em = now();
 -- O app lê com o papel vigilo_app (dono das tabelas — ver papel-app.sh). Na
 -- mesma transação, para a tabela nova nunca ficar ilegível para o app.
 DO \$\$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'vigilo_app') THEN
         ALTER TABLE pgfn_dividas OWNER TO vigilo_app;
+        ALTER TABLE pgfn_dividas_pf OWNER TO vigilo_app;
         ALTER TABLE pgfn_cargas OWNER TO vigilo_app;
     END IF;
 END
 \$\$;
 COMMIT;
 ANALYZE pgfn_dividas;
+ANALYZE pgfn_dividas_pf;
 SQL
 
 # Os zips só servem para esta carga (a próxima baixa de novo): libera o disco.
 find "$WORK_ROOT" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-log "PGFN ${QUARTER} carregada: ${rows} inscrições de pessoa jurídica"
+log "PGFN ${QUARTER} carregada: ${rows} inscrições de pessoa jurídica e ${rows_pf} de pessoa física"

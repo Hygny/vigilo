@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Fontes;
 
+use App\Support\Cpf;
+use App\Support\NomeSocio;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use ZipArchive;
@@ -17,8 +19,10 @@ use ZipArchive;
  * - participações em sociedades: as investidas que a companhia aberta declara, com %.
  *
  * Só a versão MAIS RECENTE do formulário de cada companhia (o zip traz todas as
- * reapresentações), olhando o ano corrente e o anterior. Só acionista direto e
- * PJ (pessoa física e a composição dos acionistas PJ ficam fora).
+ * reapresentações), olhando o ano corrente e o anterior. Só acionista direto
+ * (a composição dos acionistas PJ fica fora). Acionista PESSOA FÍSICA com CPF
+ * completo vai para `pf_acoes_cvm` (Vigilo interno, só para quem pode ver
+ * dado sensível); o piso da carga conta só as linhas de empresas.
  */
 final class ImportadorCvm extends ImportadorFonte
 {
@@ -46,7 +50,7 @@ final class ImportadorCvm extends ImportadorFonte
 
     protected function tabelas(): array
     {
-        return ['bens_acoes_cvm', 'bens_participacoes_cvm'];
+        return ['bens_acoes_cvm', 'bens_participacoes_cvm', 'pf_acoes_cvm'];
     }
 
     protected function minimo(): int
@@ -77,19 +81,20 @@ final class ImportadorCvm extends ImportadorFonte
 
         $acoes = [];
         $participacoes = [];
+        $pessoas = [];
 
         foreach ($zips as $ano => $caminho) {
-            $this->acoes($this->entrada($caminho, "fre_cia_aberta_posicao_acionaria_{$ano}.csv"), $documentos, $acoes);
+            $this->acoes($this->entrada($caminho, "fre_cia_aberta_posicao_acionaria_{$ano}.csv"), $documentos, $acoes, $pessoas);
             $this->participacoes($this->entrada($caminho, "fre_cia_aberta_participacao_sociedade_{$ano}.csv"), $documentos, $participacoes);
         }
 
-        foreach ([['bens_acoes_cvm', $acoes], ['bens_participacoes_cvm', $participacoes]] as [$tabela, $linhas]) {
+        foreach ([['bens_acoes_cvm', $acoes], ['bens_participacoes_cvm', $participacoes], ['pf_acoes_cvm', $pessoas]] as [$tabela, $linhas]) {
             foreach (array_chunk(array_values($linhas), self::LOTE) as $lote) {
                 DB::table($tabela)->insert($lote);
             }
         }
 
-        return count($acoes) + count($participacoes);
+        return count($acoes) + count($participacoes); // o piso conta só as linhas de empresas
     }
 
     /**
@@ -124,14 +129,21 @@ final class ImportadorCvm extends ImportadorFonte
     /**
      * @param  array<string, string>  $documentos
      * @param  array<string, array<string, mixed>>  $acoes
+     * @param  array<string, array<string, mixed>>  $pessoas  acionistas PF com CPF completo
      */
-    private function acoes(string $arquivo, array $documentos, array &$acoes): void
+    private function acoes(string $arquivo, array $documentos, array &$acoes, array &$pessoas): void
     {
         $colunas = ['CNPJ_Companhia', 'ID_Documento', 'Nome_Companhia', 'Tipo_Pessoa_Acionista', 'CPF_CNPJ_Acionista', 'ID_Acionista_Relacionado', 'Quantidade_Total_Acoes_Circulacao', 'Percentual_Total_Acoes_Circulacao'];
 
         foreach ($this->csv($arquivo, ';', $colunas) as $r) {
             $companhia = $this->cnpj((string) $r['CNPJ_Companhia']);
             $acionista = $this->cnpj((string) $r['CPF_CNPJ_Acionista']);
+
+            if (strtoupper(trim((string) $r['Tipo_Pessoa_Acionista'])) === 'PF') {
+                $this->acionistaPessoaFisica($r, $companhia, $documentos, $pessoas);
+
+                continue;
+            }
 
             // Só o formulário mais recente; só acionista DIRETO (a linha com
             // "relacionado" descreve quem está por trás de um acionista PJ) e PJ.
@@ -143,7 +155,6 @@ final class ImportadorCvm extends ImportadorFonte
             }
 
             $percentual = $this->decimal((string) $r['Percentual_Total_Acoes_Circulacao']);
-            $quantidade = preg_replace('/\D/', '', (string) $r['Quantidade_Total_Acoes_Circulacao']) ?? '';
             $chave = $acionista.$companhia;
 
             // Mesmo acionista listado duas vezes: fica a maior posição.
@@ -152,16 +163,82 @@ final class ImportadorCvm extends ImportadorFonte
             }
 
             $acoes[$chave] = [
+                ...$this->posicao($r),
                 'cnpj' => $acionista,
                 'cnpj_basico' => substr($acionista, 0, 8),
                 'cnpj_companhia' => $companhia,
                 'companhia' => $this->texto((string) $r['Nome_Companhia'], 200) ?? 'Companhia aberta',
-                'percentual' => $percentual !== null && $percentual >= 0 && $percentual <= 100 ? $percentual : null,
-                'quantidade' => $quantidade !== '' && strlen($quantidade) <= 18 ? (int) $quantidade : null,
-                'controlador' => strtoupper(trim((string) ($r['Acionista_Controlador'] ?? ''))) === 'S',
-                'data_referencia' => $this->data((string) ($r['Data_Referencia'] ?? '')),
             ];
         }
+    }
+
+    /**
+     * Acionista pessoa física com CPF completo e válido, do formulário mais recente:
+     * DIRETO (ações da companhia aberta) ou por trás de um acionista PJ (a linha
+     * com "relacionado" diz quanto a pessoa tem da HOLDING relacionada).
+     *
+     * @param  array<string, mixed>  $r
+     * @param  array<string, string>  $documentos
+     * @param  array<string, array<string, mixed>>  $pessoas
+     */
+    private function acionistaPessoaFisica(array $r, ?string $companhia, array $documentos, array &$pessoas): void
+    {
+        $cpf = Cpf::completo((string) $r['CPF_CNPJ_Acionista']);
+
+        if ($companhia === null || $cpf === null || ($documentos[$companhia] ?? null) !== (string) $r['ID_Documento']) {
+            return;
+        }
+
+        $direta = trim((string) $r['ID_Acionista_Relacionado']) === '';
+        $holding = $direta ? null : $this->cnpj((string) ($r['CPF_CNPJ_Acionista_Relacionado'] ?? ''));
+
+        if (! $direta && $holding === null) {
+            return; // relacionado sem CNPJ (PF/estrangeiro): não há sociedade a apontar
+        }
+
+        $alvo = $direta ? $companhia : (string) $holding;
+        $percentual = $this->decimal((string) $r['Percentual_Total_Acoes_Circulacao']);
+        $chave = $cpf.$alvo;
+
+        if (isset($pessoas[$chave]) && ($pessoas[$chave]['percentual'] ?? 0) >= ($percentual ?? 0)) {
+            return;
+        }
+
+        $nome = $this->texto((string) ($r['Acionista'] ?? ''), 200);
+
+        $pessoas[$chave] = [
+            ...$this->posicao($r),
+            'cpf' => $cpf,
+            'cpf_meio' => (string) Cpf::meio($cpf),
+            'nome' => $nome,
+            'nome_norm' => NomeSocio::paraColuna($nome),
+            'cnpj_companhia' => $alvo,
+            'companhia' => $direta
+                ? ($this->texto((string) $r['Nome_Companhia'], 200) ?? 'Companhia aberta')
+                : ($this->texto((string) ($r['Acionista_Relacionado'] ?? ''), 200) ?? 'Sociedade acionista'),
+            'direta' => $direta,
+            'via_companhia' => $direta ? null : $this->texto((string) $r['Nome_Companhia'], 200),
+        ];
+    }
+
+    /**
+     * A posição do acionista (%, quantidade, controle, data) — igual para
+     * acionista PJ (`bens_acoes_cvm`) e PF (`pf_acoes_cvm`).
+     *
+     * @param  array<string, mixed>  $r
+     * @return array<string, mixed>
+     */
+    private function posicao(array $r): array
+    {
+        $percentual = $this->decimal((string) $r['Percentual_Total_Acoes_Circulacao']);
+        $quantidade = preg_replace('/\D/', '', (string) $r['Quantidade_Total_Acoes_Circulacao']) ?? '';
+
+        return [
+            'percentual' => $percentual !== null && $percentual >= 0 && $percentual <= 100 ? $percentual : null,
+            'quantidade' => $quantidade !== '' && strlen($quantidade) <= 18 ? (int) $quantidade : null,
+            'controlador' => strtoupper(trim((string) ($r['Acionista_Controlador'] ?? ''))) === 'S',
+            'data_referencia' => $this->data((string) ($r['Data_Referencia'] ?? '')),
+        ];
     }
 
     /**

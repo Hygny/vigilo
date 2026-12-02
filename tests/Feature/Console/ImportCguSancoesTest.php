@@ -198,3 +198,25 @@ it('records the scheduled run for the /admin routines card (not the manual local
         ->and($run?->message)->toContain('CEIS: 1 sanções (arquivo de 24/11)')
         ->and($run?->message)->toContain('CEPIM: FALHOU');
 });
+
+it('keeps sanctioned individuals apart, with the full valid CPF, its middle digits and the normalized name', function () {
+    $pf = fn (string $cpf, string $nome) => implode(';', array_map(fn (string $v): string => '"'.$v.'"', [
+        'CEIS', '999', 'F', $cpf, $nome, $nome, '', '', 'PROC-9', 'Inidoneidade', '01/02/2024', '', '', '', '', '', '', 'Controladoria-Geral', 'DF', 'FEDERAL', 'LEI 8443', '', '', '',
+    ]));
+    fakeCguDownload(['ceis' => cguZip('20261124_CEIS.csv', CEIS_HEADER, [
+        ceisLinha('11222333000181'),
+        $pf('529.982.247-25', 'José  da Silva'),
+        $pf('52998224726', 'CPF INVÁLIDO'), // dígito verificador errado: fora
+    ])]);
+
+    test()->artisan('vigilo:sancoes-cgu', ['--fonte' => ['ceis']])
+        ->expectsOutputToContain('1 sanções de empresas e 1 de pessoas físicas')
+        ->assertSuccessful();
+
+    $pessoa = DB::table('pf_sancoes_cgu')->sole();
+    expect($pessoa->cpf)->toBe('52998224725')
+        ->and($pessoa->cpf_meio)->toBe('982247')
+        ->and($pessoa->nome_norm)->toBe('JOSE DA SILVA')
+        ->and($pessoa->categoria)->toBe('Inidoneidade')
+        ->and(DB::table('cgu_sancoes')->pluck('cnpj')->all())->toBe(['11222333000181']); // PJ como antes
+});

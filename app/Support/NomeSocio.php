@@ -21,4 +21,13 @@ final class NomeSocio
 
         return mb_strtoupper(Str::ascii($collapsed));
     }
+
+    /**
+     * O `nome_norm` das tabelas de pessoa física (`pf_*`, varchar 200) — null
+     * sem nome. O pgfn_carga.py corta igual (`[:200]`).
+     */
+    public static function paraColuna(?string $nome): ?string
+    {
+        return $nome === null || trim($nome) === '' ? null : mb_substr(self::norm($nome), 0, 200);
+    }
 }

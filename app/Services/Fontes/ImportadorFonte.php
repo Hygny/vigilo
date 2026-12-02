@@ -20,8 +20,10 @@ use Throwable;
  * - Troca total DENTRO de uma transação, com os pisos conferidos antes do
  *   commit (mínimo absoluto, queda em relação à carga anterior, linhas tortas):
  *   arquivo torto ou parcial nunca substitui a cópia boa.
- * - Só pessoa JURÍDICA (CNPJ de 14 dígitos) é guardada: ANM e CVM publicam o CPF
- *   inteiro de pessoa física, que nunca entra.
+ * - As tabelas de empresa guardam só pessoa JURÍDICA (CNPJ de 14 dígitos). A
+ *   pessoa física (Vigilo interno, desde 2026-12-02) vai para as tabelas `pf_*`,
+ *   exibidas só a quem pode ver dado sensível: CPF inteiro só onde a fonte o
+ *   publica (CVM); nas mascaradas (ANM, ANEEL), os 6 dígitos do meio + o nome.
  */
 abstract class ImportadorFonte
 {
@@ -265,7 +267,7 @@ abstract class ImportadorFonte
         return mb_check_encoding($v, 'UTF-8') ? $v : mb_convert_encoding($v, 'UTF-8', 'Windows-1252');
     }
 
-    /** CNPJ de 14 dígitos — ou null (CPF, estrangeiro, mascarado, vazio: nunca guardado). */
+    /** CNPJ de 14 dígitos — ou null (CPF, estrangeiro, mascarado, vazio: fora das tabelas de empresa). */
     protected function cnpj(string $doc): ?string
     {
         $d = preg_replace('/\D/', '', $doc) ?? '';

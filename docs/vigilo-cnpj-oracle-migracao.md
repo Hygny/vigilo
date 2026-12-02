@@ -317,8 +317,9 @@ Receita.
 
 ### PGFN inteira (dívida ativa de qualquer CNPJ)
 
-- **Tabela** `pgfn_dividas` (só devedores **pessoa jurídica** — CPF fica de
-  fora): uma linha por inscrição, com `cnpj`, `cnpj_basico`, `tipo`
+- **Tabela** `pgfn_dividas` (só devedores **pessoa jurídica**; a pessoa física
+  vai para `pgfn_dividas_pf` — ver abaixo): uma linha por inscrição, com
+  `cnpj`, `cnpj_basico`, `tipo`
   (nao-previdenciario/previdenciario/fgts), `tipo_devedor`, situação, receita,
   data, `ajuizado` e `valor`. Índice coberto `idx_pgfn_dividas_basico`
   (`cnpj_basico` INCLUDE valor, ajuizado). `pgfn_cargas` registra o trimestre
@@ -337,6 +338,17 @@ Receita.
   Semáforo/painel/dossiê da carteira, grupo econômico do dossiê, relatório de
   ligações do grafo e `divida_ativa` na API OSINT (objeto com zeros quando não
   há dívida; `null` quando a PGFN não respondeu).
+- **Pessoa física** (Vigilo interno, desde 2026-12-02): `pgfn_dividas_pf`, na
+  mesma carga e na mesma troca atômica. A PGFN publica o CPF mascarado
+  (`XXX456.789XX`): ficam só os **6 dígitos do meio** (`cpf_meio`) + `nome` +
+  `nome_norm` (igual ao `NomeSocio::norm` do app, caractere a caractere — o
+  `tests/Unit/NomeNormParidadeTest.php` e o `tests/deploy/pgfn.test.sh` prendem
+  os dois lados à fixture `tests/deploy/fixtures/nome_norm.json`). CPF sem
+  máscara não entra. Índice coberto `idx_pgfn_dividas_pf_pessoa` (`cpf_meio`,
+  `nome_norm` INCLUDE valor, ajuizado). Piso próprio (`PGFN_MIN_ROWS_PF`, padrão
+  10 mil, e ≥ 50% da anterior); `pgfn_cargas.inscricoes_pf` registra a contagem.
+  Exibida só a quem pode ver dado sensível (super-admin ou admin de organização
+  interna), com cada consulta registrada em `consultas_sensiveis`.
 - **Recarregar à mão**: `ssh ubuntu@159.112.186.240 '~/cnpj/bin/pgfn.sh latest --force'`.
 - **Virada no VPS** (feita no deploy de 2026-10-25): tirar do `crontab -e` as
   entradas antigas `refrescar-pgfn-novos.sh` (a cada 30 min) e

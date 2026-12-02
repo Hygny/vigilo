@@ -6,7 +6,9 @@ namespace App\Console\Commands;
 
 use App\Enums\FonteSancao;
 use App\Models\MaintenanceRun;
+use App\Support\Cpf;
 use App\Support\CsvColumns;
+use App\Support\NomeSocio;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +24,9 @@ use ZipArchive;
  * por fonte, publicado em dias próprios de cada uma (só o mais recente fica no
  * ar). Procura o arquivo de hoje para trás e, se for um arquivo novo, RECARREGA
  * aquela fonte inteira num átomo. Só pessoa jurídica (CNPJ de 14 dígitos): o
- * cadastro traz CPF completo de pessoa física, que não guardamos.
+ * cadastro traz CPF completo de pessoa física: desde 2026-12-02 (Vigilo
+ * interno) essas linhas vão para `pf_sancoes_cgu`, exibidas só a quem pode ver
+ * dado sensível (gate `ver-dados-sensiveis`, com auditoria).
  *
  * Nunca apaga a cópia boa por arquivo vazio/ilegível: sem nenhuma linha válida,
  * a fonte falha e fica como estava. Roda todo dia pelo agendador.
@@ -175,17 +179,22 @@ final class ImportCguSancoes extends Command
     /** Lê, valida e recarrega a fonte num átomo; devolve "N sanções". */
     private function gravar(FonteSancao $fonte, string $caminho, string $data): string
     {
-        $linhas = $this->ler($fonte, $caminho);
+        ['pj' => $linhas, 'pf' => $pessoas] = $this->ler($fonte, $caminho);
 
         if ($linhas === []) {
             throw new RuntimeException('arquivo sem nenhuma empresa (CNPJ) válida — cópia anterior mantida');
         }
 
-        DB::transaction(function () use ($fonte, $linhas, $data): void {
+        DB::transaction(function () use ($fonte, $linhas, $pessoas, $data): void {
             DB::table('cgu_sancoes')->where('fonte', $fonte->value)->delete();
+            DB::table('pf_sancoes_cgu')->where('fonte', $fonte->value)->delete();
 
             foreach (array_chunk($linhas, 500) as $lote) {
                 DB::table('cgu_sancoes')->insert($lote);
+            }
+
+            foreach (array_chunk($pessoas, 500) as $lote) {
+                DB::table('pf_sancoes_cgu')->insert($lote);
             }
 
             DB::table('cgu_cargas')->updateOrInsert(
@@ -194,16 +203,17 @@ final class ImportCguSancoes extends Command
             );
         });
 
-        $this->info("{$fonte->sigla()}: ".count($linhas).' sanções de empresas carregadas (arquivo de '.Carbon::parse($data)->format('d/m/Y').').');
+        $this->info("{$fonte->sigla()}: ".count($linhas).' sanções de empresas e '.count($pessoas).' de pessoas físicas carregadas (arquivo de '.Carbon::parse($data)->format('d/m/Y').').');
 
-        return count($linhas).' sanções';
+        return count($linhas).' sanções'.($pessoas !== [] ? ' + '.count($pessoas).' de pessoas físicas' : '');
     }
 
     /**
-     * Linhas de PJ do CSV (dentro do zip, ou o próprio CSV), já no formato da
-     * tabela. Cabeçalho por NOME (o layout da CGU varia entre as fontes).
+     * Linhas do CSV (dentro do zip, ou o próprio CSV), já no formato das
+     * tabelas: PJ (`cgu_sancoes`) e PF com CPF completo e válido
+     * (`pf_sancoes_cgu`). Cabeçalho por NOME (o layout da CGU varia entre as fontes).
      *
-     * @return list<array<string, mixed>>
+     * @return array{pj: list<array<string, mixed>>, pf: list<array<string, mixed>>}
      */
     private function ler(FonteSancao $fonte, string $caminho): array
     {
@@ -227,37 +237,71 @@ final class ImportCguSancoes extends Command
             }
 
             $linhas = [];
+            $pessoas = [];
 
             while (($row = fgetcsv($stream, 0, ';', '"', '')) !== false) {
                 $row = array_map(fn (?string $v): string => $this->utf8((string) $v, $latin1), $row);
                 $cnpj = preg_replace('/\D/', '', (string) CsvColumns::cell($row, $col['doc'])) ?? '';
+                $pessoaFisica = strtoupper((string) CsvColumns::cell($row, $col['tipo_pessoa'])) === 'F';
 
-                if (strlen($cnpj) !== 14 || strtoupper((string) CsvColumns::cell($row, $col['tipo_pessoa'])) === 'F') {
-                    continue; // só pessoa jurídica
+                if ($pessoaFisica || strlen($cnpj) === 11) {
+                    $cpf = Cpf::completo(CsvColumns::cell($row, $col['doc']));
+
+                    if ($cpf !== null) {
+                        $nome = CsvColumns::cell($row, $col['nome']);
+                        $pessoas[] = [
+                            ...$this->sancao($fonte, $row, $col),
+                            'cpf' => $cpf,
+                            'cpf_meio' => (string) Cpf::meio($cpf),
+                            'nome' => $this->corta($nome, 200),
+                            'nome_norm' => NomeSocio::paraColuna($nome),
+                        ];
+                    }
+
+                    continue;
+                }
+
+                if (strlen($cnpj) !== 14) {
+                    continue;
                 }
 
                 $linhas[] = [
-                    'fonte' => $fonte->value,
-                    'codigo' => $this->corta(CsvColumns::cell($row, $col['codigo']), 40),
+                    ...$this->sancao($fonte, $row, $col),
                     'cnpj' => $cnpj,
                     'cnpj_basico' => substr($cnpj, 0, 8),
                     'nome' => CsvColumns::cell($row, $col['razao']) ?? CsvColumns::cell($row, $col['nome']),
-                    'categoria' => CsvColumns::cell($row, $col['categoria']),
-                    'orgao' => CsvColumns::cell($row, $col['orgao']),
-                    'uf_orgao' => $this->corta(CsvColumns::cell($row, $col['uf']), 2),
-                    'esfera' => $this->corta(CsvColumns::cell($row, $col['esfera']), 40),
-                    'data_inicio' => $this->data(CsvColumns::cell($row, $col['inicio'])),
-                    'data_fim' => $this->data(CsvColumns::cell($row, $col['fim'])),
-                    'valor_multa' => $this->valor(CsvColumns::cell($row, $col['multa'])),
-                    'processo' => $this->corta(CsvColumns::cell($row, $col['processo']), 120),
                 ];
             }
 
-            return $linhas;
+            return ['pj' => $linhas, 'pf' => $pessoas];
         } finally {
             fclose($stream);
             $zip?->close();
         }
+    }
+
+    /**
+     * Os campos da sanção em si — iguais na linha de empresa (`cgu_sancoes`) e
+     * na de pessoa física (`pf_sancoes_cgu`).
+     *
+     * @param  list<string>  $row
+     * @param  array<string, int|null>  $col
+     * @return array<string, mixed>
+     */
+    private function sancao(FonteSancao $fonte, array $row, array $col): array
+    {
+        return [
+            'fonte' => $fonte->value,
+            'codigo' => $this->corta(CsvColumns::cell($row, $col['codigo']), 40),
+            'categoria' => CsvColumns::cell($row, $col['categoria']),
+            'orgao' => CsvColumns::cell($row, $col['orgao']),
+            'uf_orgao' => $this->corta(CsvColumns::cell($row, $col['uf']), 2),
+            'esfera' => $this->corta(CsvColumns::cell($row, $col['esfera']), 40),
+            'data_inicio' => $this->data(CsvColumns::cell($row, $col['inicio'])),
+            'data_fim' => $this->data(CsvColumns::cell($row, $col['fim'])),
+            'valor_multa' => $this->valor(CsvColumns::cell($row, $col['multa'])),
+            'processo' => $this->corta(CsvColumns::cell($row, $col['processo']), 120),
+        ];
     }
 
     /**

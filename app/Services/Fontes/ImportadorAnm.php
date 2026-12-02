@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Fontes;
 
+use App\Support\Cpf;
+use App\Support\NomeSocio;
 use Illuminate\Http\Client\PendingRequest;
 
 /**
@@ -11,7 +13,9 @@ use Illuminate\Http\Client\PendingRequest;
  * situação do processo (título de lavra, autorização de pesquisa,
  * requerimentos…), todos com o mesmo layout — Processo, Fase Atual, CPF/CNPJ do
  * titular, Titular, municípios, substâncias, usos. Direito minerário é bem
- * (penhorável e cessível com anuência da ANM). Só titular PJ.
+ * (penhorável e cessível com anuência da ANM). Titular PJ em `bens_minerarios`;
+ * titular PESSOA FÍSICA (a ANM publica só os 6 dígitos do meio do CPF) em
+ * `pf_minerarios`, com o nome — Vigilo interno, só para quem pode ver dado sensível.
  *
  * O mesmo processo aparece em mais de um arquivo (o de "relatório de pesquisa
  * aprovado" repete quem já virou lavra): uma linha por processo e titular.
@@ -44,7 +48,7 @@ final class ImportadorAnm extends ImportadorFonte
 
     protected function tabelas(): array
     {
-        return ['bens_minerarios'];
+        return ['bens_minerarios', 'pf_minerarios'];
     }
 
     protected function minimo(): int
@@ -56,6 +60,7 @@ final class ImportadorAnm extends ImportadorFonte
     {
         $vistos = [];
         $lote = [];
+        $pessoas = [];
         $total = 0;
 
         foreach ($baixados as $caminho) {
@@ -63,6 +68,12 @@ final class ImportadorAnm extends ImportadorFonte
                 $cnpj = $this->cnpj((string) $r['CPF/CNPJ do titular']);
                 $processo = $this->texto((string) $r['Processo'], 20);
                 $fase = $this->texto((string) $r['Fase Atual'], 60);
+
+                if ($cnpj === null && $processo !== null && $fase !== null) {
+                    $this->titularPessoaFisica($r, $processo, $fase, $vistos, $pessoas);
+
+                    continue;
+                }
 
                 if ($cnpj === null || $processo === null || $fase === null || isset($vistos[$processo.$cnpj])) {
                     continue;
@@ -88,8 +99,47 @@ final class ImportadorAnm extends ImportadorFonte
         }
 
         $this->inserir('bens_minerarios', $lote, fim: true);
+        $this->inserir('pf_minerarios', $pessoas, fim: true);
 
-        return $total;
+        return $total; // o piso conta só os titulares PJ
+    }
+
+    /**
+     * Titular PF: CPF mascarado (6 dígitos do meio) + nome; uma linha por processo e pessoa.
+     *
+     * @param  array<string, mixed>  $r
+     * @param  array<string, bool>  $vistos
+     * @param  list<array<string, mixed>>  $pessoas
+     */
+    private function titularPessoaFisica(array $r, string $processo, string $fase, array &$vistos, array &$pessoas): void
+    {
+        $meio = Cpf::meio((string) $r['CPF/CNPJ do titular']);
+        $nome = $this->texto((string) $r['Titular'], 200);
+
+        if ($meio === null || $nome === null) {
+            return;
+        }
+
+        $nomeNorm = (string) NomeSocio::paraColuna($nome);
+
+        if (isset($vistos[$processo.'|'.$meio.'|'.$nomeNorm])) {
+            return;
+        }
+
+        $vistos[$processo.'|'.$meio.'|'.$nomeNorm] = true;
+        [$municipios, $substancias, $usos] = $this->locais($r);
+
+        $pessoas[] = [
+            'cpf_meio' => $meio,
+            'nome' => $nome,
+            'nome_norm' => $nomeNorm,
+            'processo' => $processo,
+            'fase' => $fase,
+            'substancias' => $substancias,
+            'municipios' => $municipios,
+            'usos' => $usos,
+        ];
+        $this->inserir('pf_minerarios', $pessoas);
     }
 
     /**

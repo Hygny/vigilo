@@ -53,8 +53,10 @@ function fontesAnmArquivos(): array
             '"Gerência Regional / MG","830002/2015","Requerimento de Autorização de Pesquisa","Autorização de Pesquisa","11.222.333/0002-62","PADARIA AURORA LTDA","CONTAGEM - MG","AREIA","Construção civil","Sim"',
             // aspas soltas no município partem a linha em colunas a mais
             '"Gerência Regional / RS","810544/2020","Requerimento de Autorização de Pesquisa","Autorização de Pesquisa","44.555.666/0001-00","OUTRA MINERADORA LTDA","Área Operacional "Lagoa Mirim" - RS, SANTA VITÓRIA DO PALMAR - RS","AREIA, ARGILA","Construção civil, Industrial","Sim"',
-            // pessoa física: nunca entra
+            // pessoa física: nunca entra na tabela de empresas
             '"Gerência Regional / MG","830003/2020","Requerimento de Autorização de Pesquisa","Autorização de Pesquisa","123.456.789-01","JOSE DA SILVA","BETIM - MG","AREIA","Construção civil","Sim"',
+            // pessoa física com o CPF mascarado como a ANM publica: vai para pf_minerarios
+            '"Gerência Regional / MG","830004/2021","Requerimento de Autorização de Pesquisa","Autorização de Pesquisa","***.982.247-**","Maria  Souza","BETIM - MG","QUARTZITO","Industrial","Sim"',
         ]),
     ];
 }
@@ -76,6 +78,7 @@ function fontesAneelAgentes(): string
         '"01-12-2026";"44555666000100";"OUTRA ENERGIA SA";"1";"PCH.PH.MG.000001-0.1";"PCH Aurora";"40,00";"Produção Independente de Energia";"PCH";"Operação"',
         '"01-12-2026";"11222333000181";"PADARIA AURORA LTDA";"2";"EOL.CV.RN.000002-1.1";"Eólica Ventos";"100,00";"Produção Independente de Energia";"EOL";"Construção não iniciada"',
         '"01-12-2026";"12345678901";"JOSE DA SILVA";"3";"UFV.RS.MG.000003-2.1";"Solar José";"100,00";"Registro";"UFV";"Operação"',
+        '"01-12-2026";"***.982.247-**";"MARIA SOUZA";"4";"PCH.PH.MG.000001-0.1";"PCH Aurora";"5,00";"Registro";"PCH";"Operação"',
     ])."\n";
 }
 
@@ -115,6 +118,10 @@ function fontesCvmZip(int $ano, string $percentual = '10.500000', int $id = 101,
         "77.888.999/0001-00;{$ref};2;{$id};BRASIL ACUCAR SA;3;JOSE DA SILVA;PF;123.456.789-01;;;;;500;5.000000;0;0;500;5.000000;Brasil;;N;;;;;;N;N",
         // composição de um acionista PJ (relacionado): fora
         "77.888.999/0001-00;{$ref};2;{$id};BRASIL ACUCAR SA;4;OUTRA HOLDING SA;PJ;44.555.666/0001-00;2;PADARIA AURORA LTDA;PJ;11.222.333/0001-81;10;50.000000;0;0;10;50.000000;Brasil;;N;;;;;;N;N",
+        // pessoa física DIRETA com CPF completo e válido: pf_acoes_cvm
+        "77.888.999/0001-00;{$ref};2;{$id};BRASIL ACUCAR SA;5;Maria Souza;PF;529.982.247-25;;;;;300;3.000000;0;0;300;3.000000;Brasil;;N;;;;;;N;N",
+        // pessoa física por trás do acionista PJ (sócia da holding relacionada): pf_acoes_cvm indireta
+        "77.888.999/0001-00;{$ref};2;{$id};BRASIL ACUCAR SA;6;JOAO PEREIRA;PF;111.444.777-35;7;HOLDING PEREIRA SA;PJ;22.333.444/0001-55;0;0.000000;0;0;0;80.000000;Brasil;;N;;;;;;S;N",
     ]);
     $participacoes = implode("\n", [
         'CNPJ_Companhia;Data_Referencia;Versao;ID_Documento;Nome_Companhia;ID_Sociedade;Razao_Social;CNPJ;Tipo_Sociedade;Descricao_Atividades;Pais_Sede;UF_Sede;Municipio_Sede;Participacao_Emissor;Possui_Registro_CVM;Codigo_CVM;Razao_Aquisicao_Manutencao;Data_Valor_Mercado;Data_Valor_Contabil;Valor_Mercado;Valor_Contabil',
@@ -391,4 +398,41 @@ it('says "not checked" when a loaded copy cannot be read (never "none")', functi
         ->assertSee('Cópia do Cadastro Mineiro indisponível no momento')
         ->assertDontSee('Nenhum processo minerário')
         ->assertSee('Nenhum financiamento direto'); // as outras seções seguem
+});
+
+it('keeps individuals apart: CVM with the full CPF (direct and behind a holding), ANM and ANEEL with the masked CPF and name', function () {
+    fontesFake();
+    test()->artisan('vigilo:fontes-bens', ['fonte' => ['anm', 'aneel', 'cvm']])->assertSuccessful();
+
+    $minerario = DB::table('pf_minerarios')->sole();
+    expect($minerario->cpf_meio)->toBe('982247')
+        ->and($minerario->nome_norm)->toBe('MARIA SOUZA')
+        ->and($minerario->processo)->toBe('830004/2021')
+        ->and($minerario->substancias)->toBe('QUARTZITO');
+
+    $usina = DB::table('pf_usinas')->sole();
+    expect($usina->cpf_meio)->toBe('982247')
+        ->and($usina->usina)->toBe('PCH Aurora')
+        ->and((float) $usina->participacao)->toBe(5.0)
+        ->and($usina->uf)->toBe('MG');
+
+    $acoes = DB::table('pf_acoes_cvm')->orderBy('cpf')->get()->keyBy('cpf');
+    expect(DB::table('pf_acoes_cvm')->orderBy('cpf')->pluck('cpf')->all())->toBe(['11144477735', '52998224725'])
+        ->and((bool) $acoes['52998224725']->direta)->toBeTrue()
+        ->and($acoes['52998224725']->companhia)->toBe('BRASIL ACUCAR SA')
+        ->and((float) $acoes['52998224725']->percentual)->toBe(3.0)
+        ->and($acoes['52998224725']->cpf_meio)->toBe('982247')
+        ->and((bool) $acoes['11144477735']->direta)->toBeFalse()
+        ->and($acoes['11144477735']->cnpj_companhia)->toBe('22333444000155')
+        ->and($acoes['11144477735']->companhia)->toBe('HOLDING PEREIRA SA')
+        ->and($acoes['11144477735']->via_companhia)->toBe('BRASIL ACUCAR SA')
+        ->and((float) $acoes['11144477735']->percentual)->toBe(80.0)
+        ->and(DB::table('pf_acoes_cvm')->where('nome', 'like', '%JOSE%')->exists())->toBeFalse() // CPF inválido no fixture
+        ->and(DB::table('bens_acoes_cvm')->count())->toBe(1); // a tabela de empresas como antes
+
+    // Recarga troca também as tabelas de pessoa física (nada duplica).
+    test()->artisan('vigilo:fontes-bens', ['fonte' => ['anm', 'aneel', 'cvm'], '--forcar' => true])->assertSuccessful();
+    expect(DB::table('pf_minerarios')->count())->toBe(1)
+        ->and(DB::table('pf_acoes_cvm')->count())->toBe(2)
+        ->and(DB::table('pf_usinas')->count())->toBe(1);
 });

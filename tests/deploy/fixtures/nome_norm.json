@@ -1,0 +1,4186 @@
+[
+    {
+        "in": "A\u0000B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0000X\u0000",
+        "out": "X"
+    },
+    {
+        "in": "X \u0000 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0000\u0000",
+        "out": ""
+    },
+    {
+        "in": "A\u0001B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0001X\u0001",
+        "out": "X"
+    },
+    {
+        "in": "X \u0001 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0001\u0001",
+        "out": ""
+    },
+    {
+        "in": "A\u0002B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0002X\u0002",
+        "out": "X"
+    },
+    {
+        "in": "X \u0002 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0002\u0002",
+        "out": ""
+    },
+    {
+        "in": "A\u0003B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0003X\u0003",
+        "out": "X"
+    },
+    {
+        "in": "X \u0003 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0003\u0003",
+        "out": ""
+    },
+    {
+        "in": "A\u0004B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0004X\u0004",
+        "out": "X"
+    },
+    {
+        "in": "X \u0004 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0004\u0004",
+        "out": ""
+    },
+    {
+        "in": "A\u0005B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0005X\u0005",
+        "out": "X"
+    },
+    {
+        "in": "X \u0005 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0005\u0005",
+        "out": ""
+    },
+    {
+        "in": "A\u0006B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0006X\u0006",
+        "out": "X"
+    },
+    {
+        "in": "X \u0006 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0006\u0006",
+        "out": ""
+    },
+    {
+        "in": "A\u0007B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0007X\u0007",
+        "out": "X"
+    },
+    {
+        "in": "X \u0007 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0007\u0007",
+        "out": ""
+    },
+    {
+        "in": "A\bB",
+        "out": "AB"
+    },
+    {
+        "in": "\bX\b",
+        "out": "X"
+    },
+    {
+        "in": "X \b Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\b\b",
+        "out": ""
+    },
+    {
+        "in": "A\tB",
+        "out": "A B"
+    },
+    {
+        "in": "\tX\t",
+        "out": "X"
+    },
+    {
+        "in": "X \t Y",
+        "out": "X Y"
+    },
+    {
+        "in": "\t\t",
+        "out": ""
+    },
+    {
+        "in": "A\nB",
+        "out": "A B"
+    },
+    {
+        "in": "\nX\n",
+        "out": "X"
+    },
+    {
+        "in": "X \n Y",
+        "out": "X Y"
+    },
+    {
+        "in": "\n\n",
+        "out": ""
+    },
+    {
+        "in": "A\u000bB",
+        "out": "A B"
+    },
+    {
+        "in": "\u000bX\u000b",
+        "out": "X"
+    },
+    {
+        "in": "X \u000b Y",
+        "out": "X Y"
+    },
+    {
+        "in": "\u000b\u000b",
+        "out": ""
+    },
+    {
+        "in": "A\fB",
+        "out": "A B"
+    },
+    {
+        "in": "\fX\f",
+        "out": " X "
+    },
+    {
+        "in": "X \f Y",
+        "out": "X Y"
+    },
+    {
+        "in": "\f\f",
+        "out": " "
+    },
+    {
+        "in": "A\rB",
+        "out": "A B"
+    },
+    {
+        "in": "\rX\r",
+        "out": "X"
+    },
+    {
+        "in": "X \r Y",
+        "out": "X Y"
+    },
+    {
+        "in": "\r\r",
+        "out": ""
+    },
+    {
+        "in": "A\u000eB",
+        "out": "AB"
+    },
+    {
+        "in": "\u000eX\u000e",
+        "out": "X"
+    },
+    {
+        "in": "X \u000e Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u000e\u000e",
+        "out": ""
+    },
+    {
+        "in": "A\u000fB",
+        "out": "AB"
+    },
+    {
+        "in": "\u000fX\u000f",
+        "out": "X"
+    },
+    {
+        "in": "X \u000f Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u000f\u000f",
+        "out": ""
+    },
+    {
+        "in": "A\u0010B",
+        "out": "A\u0010B"
+    },
+    {
+        "in": "\u0010X\u0010",
+        "out": "\u0010X\u0010"
+    },
+    {
+        "in": "X \u0010 Y",
+        "out": "X \u0010 Y"
+    },
+    {
+        "in": "\u0010\u0010",
+        "out": "\u0010\u0010"
+    },
+    {
+        "in": "A\u0011B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0011X\u0011",
+        "out": "X"
+    },
+    {
+        "in": "X \u0011 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0011\u0011",
+        "out": ""
+    },
+    {
+        "in": "A\u0012B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0012X\u0012",
+        "out": "X"
+    },
+    {
+        "in": "X \u0012 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0012\u0012",
+        "out": ""
+    },
+    {
+        "in": "A\u0013B",
+        "out": "A\u0013B"
+    },
+    {
+        "in": "\u0013X\u0013",
+        "out": "\u0013X\u0013"
+    },
+    {
+        "in": "X \u0013 Y",
+        "out": "X \u0013 Y"
+    },
+    {
+        "in": "\u0013\u0013",
+        "out": "\u0013\u0013"
+    },
+    {
+        "in": "A\u0014B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0014X\u0014",
+        "out": "X"
+    },
+    {
+        "in": "X \u0014 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0014\u0014",
+        "out": ""
+    },
+    {
+        "in": "A\u0015B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0015X\u0015",
+        "out": "X"
+    },
+    {
+        "in": "X \u0015 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0015\u0015",
+        "out": ""
+    },
+    {
+        "in": "A\u0016B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0016X\u0016",
+        "out": "X"
+    },
+    {
+        "in": "X \u0016 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0016\u0016",
+        "out": ""
+    },
+    {
+        "in": "A\u0017B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0017X\u0017",
+        "out": "X"
+    },
+    {
+        "in": "X \u0017 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0017\u0017",
+        "out": ""
+    },
+    {
+        "in": "A\u0018B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0018X\u0018",
+        "out": "X"
+    },
+    {
+        "in": "X \u0018 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0018\u0018",
+        "out": ""
+    },
+    {
+        "in": "A\u0019B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0019X\u0019",
+        "out": "X"
+    },
+    {
+        "in": "X \u0019 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0019\u0019",
+        "out": ""
+    },
+    {
+        "in": "A\u001aB",
+        "out": "AB"
+    },
+    {
+        "in": "\u001aX\u001a",
+        "out": "X"
+    },
+    {
+        "in": "X \u001a Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u001a\u001a",
+        "out": ""
+    },
+    {
+        "in": "A\u001bB",
+        "out": "AB"
+    },
+    {
+        "in": "\u001bX\u001b",
+        "out": "X"
+    },
+    {
+        "in": "X \u001b Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u001b\u001b",
+        "out": ""
+    },
+    {
+        "in": "A\u001cB",
+        "out": "AB"
+    },
+    {
+        "in": "\u001cX\u001c",
+        "out": "X"
+    },
+    {
+        "in": "X \u001c Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u001c\u001c",
+        "out": ""
+    },
+    {
+        "in": "A\u001dB",
+        "out": "AB"
+    },
+    {
+        "in": "\u001dX\u001d",
+        "out": "X"
+    },
+    {
+        "in": "X \u001d Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u001d\u001d",
+        "out": ""
+    },
+    {
+        "in": "A\u001eB",
+        "out": "AB"
+    },
+    {
+        "in": "\u001eX\u001e",
+        "out": "X"
+    },
+    {
+        "in": "X \u001e Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u001e\u001e",
+        "out": ""
+    },
+    {
+        "in": "A\u001fB",
+        "out": "AB"
+    },
+    {
+        "in": "\u001fX\u001f",
+        "out": "X"
+    },
+    {
+        "in": "X \u001f Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u001f\u001f",
+        "out": ""
+    },
+    {
+        "in": "A B",
+        "out": "A B"
+    },
+    {
+        "in": " X ",
+        "out": "X"
+    },
+    {
+        "in": "X   Y",
+        "out": "X Y"
+    },
+    {
+        "in": "  ",
+        "out": ""
+    },
+    {
+        "in": "A!B",
+        "out": "A!B"
+    },
+    {
+        "in": "!X!",
+        "out": "!X!"
+    },
+    {
+        "in": "X ! Y",
+        "out": "X ! Y"
+    },
+    {
+        "in": "!!",
+        "out": "!!"
+    },
+    {
+        "in": "A\"B",
+        "out": "A\"B"
+    },
+    {
+        "in": "\"X\"",
+        "out": "\"X\""
+    },
+    {
+        "in": "X \" Y",
+        "out": "X \" Y"
+    },
+    {
+        "in": "\"\"",
+        "out": "\"\""
+    },
+    {
+        "in": "A#B",
+        "out": "A#B"
+    },
+    {
+        "in": "#X#",
+        "out": "#X#"
+    },
+    {
+        "in": "X # Y",
+        "out": "X # Y"
+    },
+    {
+        "in": "##",
+        "out": "##"
+    },
+    {
+        "in": "A$B",
+        "out": "A$B"
+    },
+    {
+        "in": "$X$",
+        "out": "$X$"
+    },
+    {
+        "in": "X $ Y",
+        "out": "X $ Y"
+    },
+    {
+        "in": "$$",
+        "out": "$$"
+    },
+    {
+        "in": "A%B",
+        "out": "A%B"
+    },
+    {
+        "in": "%X%",
+        "out": "%X%"
+    },
+    {
+        "in": "X % Y",
+        "out": "X % Y"
+    },
+    {
+        "in": "%%",
+        "out": "%%"
+    },
+    {
+        "in": "A&B",
+        "out": "A&B"
+    },
+    {
+        "in": "&X&",
+        "out": "&X&"
+    },
+    {
+        "in": "X & Y",
+        "out": "X & Y"
+    },
+    {
+        "in": "&&",
+        "out": "&&"
+    },
+    {
+        "in": "A'B",
+        "out": "A'B"
+    },
+    {
+        "in": "'X'",
+        "out": "'X'"
+    },
+    {
+        "in": "X ' Y",
+        "out": "X ' Y"
+    },
+    {
+        "in": "''",
+        "out": "''"
+    },
+    {
+        "in": "A(B",
+        "out": "A(B"
+    },
+    {
+        "in": "(X(",
+        "out": "(X("
+    },
+    {
+        "in": "X ( Y",
+        "out": "X ( Y"
+    },
+    {
+        "in": "((",
+        "out": "(("
+    },
+    {
+        "in": "A)B",
+        "out": "A)B"
+    },
+    {
+        "in": ")X)",
+        "out": ")X)"
+    },
+    {
+        "in": "X ) Y",
+        "out": "X ) Y"
+    },
+    {
+        "in": "))",
+        "out": "))"
+    },
+    {
+        "in": "A*B",
+        "out": "A*B"
+    },
+    {
+        "in": "*X*",
+        "out": "*X*"
+    },
+    {
+        "in": "X * Y",
+        "out": "X * Y"
+    },
+    {
+        "in": "**",
+        "out": "**"
+    },
+    {
+        "in": "A+B",
+        "out": "A+B"
+    },
+    {
+        "in": "+X+",
+        "out": "+X+"
+    },
+    {
+        "in": "X + Y",
+        "out": "X + Y"
+    },
+    {
+        "in": "++",
+        "out": "++"
+    },
+    {
+        "in": "A,B",
+        "out": "A,B"
+    },
+    {
+        "in": ",X,",
+        "out": ",X,"
+    },
+    {
+        "in": "X , Y",
+        "out": "X , Y"
+    },
+    {
+        "in": ",,",
+        "out": ",,"
+    },
+    {
+        "in": "A-B",
+        "out": "A-B"
+    },
+    {
+        "in": "-X-",
+        "out": "-X-"
+    },
+    {
+        "in": "X - Y",
+        "out": "X - Y"
+    },
+    {
+        "in": "--",
+        "out": "--"
+    },
+    {
+        "in": "A.B",
+        "out": "A.B"
+    },
+    {
+        "in": ".X.",
+        "out": ".X."
+    },
+    {
+        "in": "X . Y",
+        "out": "X . Y"
+    },
+    {
+        "in": "..",
+        "out": ".."
+    },
+    {
+        "in": "A\/B",
+        "out": "A\/B"
+    },
+    {
+        "in": "\/X\/",
+        "out": "\/X\/"
+    },
+    {
+        "in": "X \/ Y",
+        "out": "X \/ Y"
+    },
+    {
+        "in": "\/\/",
+        "out": "\/\/"
+    },
+    {
+        "in": "A0B",
+        "out": "A0B"
+    },
+    {
+        "in": "0X0",
+        "out": "0X0"
+    },
+    {
+        "in": "X 0 Y",
+        "out": "X 0 Y"
+    },
+    {
+        "in": "00",
+        "out": "00"
+    },
+    {
+        "in": "A1B",
+        "out": "A1B"
+    },
+    {
+        "in": "1X1",
+        "out": "1X1"
+    },
+    {
+        "in": "X 1 Y",
+        "out": "X 1 Y"
+    },
+    {
+        "in": "11",
+        "out": "11"
+    },
+    {
+        "in": "A2B",
+        "out": "A2B"
+    },
+    {
+        "in": "2X2",
+        "out": "2X2"
+    },
+    {
+        "in": "X 2 Y",
+        "out": "X 2 Y"
+    },
+    {
+        "in": "22",
+        "out": "22"
+    },
+    {
+        "in": "A3B",
+        "out": "A3B"
+    },
+    {
+        "in": "3X3",
+        "out": "3X3"
+    },
+    {
+        "in": "X 3 Y",
+        "out": "X 3 Y"
+    },
+    {
+        "in": "33",
+        "out": "33"
+    },
+    {
+        "in": "A4B",
+        "out": "A4B"
+    },
+    {
+        "in": "4X4",
+        "out": "4X4"
+    },
+    {
+        "in": "X 4 Y",
+        "out": "X 4 Y"
+    },
+    {
+        "in": "44",
+        "out": "44"
+    },
+    {
+        "in": "A5B",
+        "out": "A5B"
+    },
+    {
+        "in": "5X5",
+        "out": "5X5"
+    },
+    {
+        "in": "X 5 Y",
+        "out": "X 5 Y"
+    },
+    {
+        "in": "55",
+        "out": "55"
+    },
+    {
+        "in": "A6B",
+        "out": "A6B"
+    },
+    {
+        "in": "6X6",
+        "out": "6X6"
+    },
+    {
+        "in": "X 6 Y",
+        "out": "X 6 Y"
+    },
+    {
+        "in": "66",
+        "out": "66"
+    },
+    {
+        "in": "A7B",
+        "out": "A7B"
+    },
+    {
+        "in": "7X7",
+        "out": "7X7"
+    },
+    {
+        "in": "X 7 Y",
+        "out": "X 7 Y"
+    },
+    {
+        "in": "77",
+        "out": "77"
+    },
+    {
+        "in": "A8B",
+        "out": "A8B"
+    },
+    {
+        "in": "8X8",
+        "out": "8X8"
+    },
+    {
+        "in": "X 8 Y",
+        "out": "X 8 Y"
+    },
+    {
+        "in": "88",
+        "out": "88"
+    },
+    {
+        "in": "A9B",
+        "out": "A9B"
+    },
+    {
+        "in": "9X9",
+        "out": "9X9"
+    },
+    {
+        "in": "X 9 Y",
+        "out": "X 9 Y"
+    },
+    {
+        "in": "99",
+        "out": "99"
+    },
+    {
+        "in": "A:B",
+        "out": "A:B"
+    },
+    {
+        "in": ":X:",
+        "out": ":X:"
+    },
+    {
+        "in": "X : Y",
+        "out": "X : Y"
+    },
+    {
+        "in": "::",
+        "out": "::"
+    },
+    {
+        "in": "A;B",
+        "out": "A;B"
+    },
+    {
+        "in": ";X;",
+        "out": ";X;"
+    },
+    {
+        "in": "X ; Y",
+        "out": "X ; Y"
+    },
+    {
+        "in": ";;",
+        "out": ";;"
+    },
+    {
+        "in": "A<B",
+        "out": "A<B"
+    },
+    {
+        "in": "<X<",
+        "out": "<X<"
+    },
+    {
+        "in": "X < Y",
+        "out": "X < Y"
+    },
+    {
+        "in": "<<",
+        "out": "<<"
+    },
+    {
+        "in": "A=B",
+        "out": "A=B"
+    },
+    {
+        "in": "=X=",
+        "out": "=X="
+    },
+    {
+        "in": "X = Y",
+        "out": "X = Y"
+    },
+    {
+        "in": "==",
+        "out": "=="
+    },
+    {
+        "in": "A>B",
+        "out": "A>B"
+    },
+    {
+        "in": ">X>",
+        "out": ">X>"
+    },
+    {
+        "in": "X > Y",
+        "out": "X > Y"
+    },
+    {
+        "in": ">>",
+        "out": ">>"
+    },
+    {
+        "in": "A?B",
+        "out": "A?B"
+    },
+    {
+        "in": "?X?",
+        "out": "?X?"
+    },
+    {
+        "in": "X ? Y",
+        "out": "X ? Y"
+    },
+    {
+        "in": "??",
+        "out": "??"
+    },
+    {
+        "in": "A@B",
+        "out": "A@B"
+    },
+    {
+        "in": "@X@",
+        "out": "@X@"
+    },
+    {
+        "in": "X @ Y",
+        "out": "X @ Y"
+    },
+    {
+        "in": "@@",
+        "out": "@@"
+    },
+    {
+        "in": "AAB",
+        "out": "AAB"
+    },
+    {
+        "in": "AXA",
+        "out": "AXA"
+    },
+    {
+        "in": "X A Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "AA",
+        "out": "AA"
+    },
+    {
+        "in": "ABB",
+        "out": "ABB"
+    },
+    {
+        "in": "BXB",
+        "out": "BXB"
+    },
+    {
+        "in": "X B Y",
+        "out": "X B Y"
+    },
+    {
+        "in": "BB",
+        "out": "BB"
+    },
+    {
+        "in": "ACB",
+        "out": "ACB"
+    },
+    {
+        "in": "CXC",
+        "out": "CXC"
+    },
+    {
+        "in": "X C Y",
+        "out": "X C Y"
+    },
+    {
+        "in": "CC",
+        "out": "CC"
+    },
+    {
+        "in": "ADB",
+        "out": "ADB"
+    },
+    {
+        "in": "DXD",
+        "out": "DXD"
+    },
+    {
+        "in": "X D Y",
+        "out": "X D Y"
+    },
+    {
+        "in": "DD",
+        "out": "DD"
+    },
+    {
+        "in": "AEB",
+        "out": "AEB"
+    },
+    {
+        "in": "EXE",
+        "out": "EXE"
+    },
+    {
+        "in": "X E Y",
+        "out": "X E Y"
+    },
+    {
+        "in": "EE",
+        "out": "EE"
+    },
+    {
+        "in": "AFB",
+        "out": "AFB"
+    },
+    {
+        "in": "FXF",
+        "out": "FXF"
+    },
+    {
+        "in": "X F Y",
+        "out": "X F Y"
+    },
+    {
+        "in": "FF",
+        "out": "FF"
+    },
+    {
+        "in": "AGB",
+        "out": "AGB"
+    },
+    {
+        "in": "GXG",
+        "out": "GXG"
+    },
+    {
+        "in": "X G Y",
+        "out": "X G Y"
+    },
+    {
+        "in": "GG",
+        "out": "GG"
+    },
+    {
+        "in": "AHB",
+        "out": "AHB"
+    },
+    {
+        "in": "HXH",
+        "out": "HXH"
+    },
+    {
+        "in": "X H Y",
+        "out": "X H Y"
+    },
+    {
+        "in": "HH",
+        "out": "HH"
+    },
+    {
+        "in": "AIB",
+        "out": "AIB"
+    },
+    {
+        "in": "IXI",
+        "out": "IXI"
+    },
+    {
+        "in": "X I Y",
+        "out": "X I Y"
+    },
+    {
+        "in": "II",
+        "out": "II"
+    },
+    {
+        "in": "AJB",
+        "out": "AJB"
+    },
+    {
+        "in": "JXJ",
+        "out": "JXJ"
+    },
+    {
+        "in": "X J Y",
+        "out": "X J Y"
+    },
+    {
+        "in": "JJ",
+        "out": "JJ"
+    },
+    {
+        "in": "AKB",
+        "out": "AKB"
+    },
+    {
+        "in": "KXK",
+        "out": "KXK"
+    },
+    {
+        "in": "X K Y",
+        "out": "X K Y"
+    },
+    {
+        "in": "KK",
+        "out": "KK"
+    },
+    {
+        "in": "ALB",
+        "out": "ALB"
+    },
+    {
+        "in": "LXL",
+        "out": "LXL"
+    },
+    {
+        "in": "X L Y",
+        "out": "X L Y"
+    },
+    {
+        "in": "LL",
+        "out": "LL"
+    },
+    {
+        "in": "AMB",
+        "out": "AMB"
+    },
+    {
+        "in": "MXM",
+        "out": "MXM"
+    },
+    {
+        "in": "X M Y",
+        "out": "X M Y"
+    },
+    {
+        "in": "MM",
+        "out": "MM"
+    },
+    {
+        "in": "ANB",
+        "out": "ANB"
+    },
+    {
+        "in": "NXN",
+        "out": "NXN"
+    },
+    {
+        "in": "X N Y",
+        "out": "X N Y"
+    },
+    {
+        "in": "NN",
+        "out": "NN"
+    },
+    {
+        "in": "AOB",
+        "out": "AOB"
+    },
+    {
+        "in": "OXO",
+        "out": "OXO"
+    },
+    {
+        "in": "X O Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "OO",
+        "out": "OO"
+    },
+    {
+        "in": "APB",
+        "out": "APB"
+    },
+    {
+        "in": "PXP",
+        "out": "PXP"
+    },
+    {
+        "in": "X P Y",
+        "out": "X P Y"
+    },
+    {
+        "in": "PP",
+        "out": "PP"
+    },
+    {
+        "in": "AQB",
+        "out": "AQB"
+    },
+    {
+        "in": "QXQ",
+        "out": "QXQ"
+    },
+    {
+        "in": "X Q Y",
+        "out": "X Q Y"
+    },
+    {
+        "in": "QQ",
+        "out": "QQ"
+    },
+    {
+        "in": "ARB",
+        "out": "ARB"
+    },
+    {
+        "in": "RXR",
+        "out": "RXR"
+    },
+    {
+        "in": "X R Y",
+        "out": "X R Y"
+    },
+    {
+        "in": "RR",
+        "out": "RR"
+    },
+    {
+        "in": "ASB",
+        "out": "ASB"
+    },
+    {
+        "in": "SXS",
+        "out": "SXS"
+    },
+    {
+        "in": "X S Y",
+        "out": "X S Y"
+    },
+    {
+        "in": "SS",
+        "out": "SS"
+    },
+    {
+        "in": "ATB",
+        "out": "ATB"
+    },
+    {
+        "in": "TXT",
+        "out": "TXT"
+    },
+    {
+        "in": "X T Y",
+        "out": "X T Y"
+    },
+    {
+        "in": "TT",
+        "out": "TT"
+    },
+    {
+        "in": "AUB",
+        "out": "AUB"
+    },
+    {
+        "in": "UXU",
+        "out": "UXU"
+    },
+    {
+        "in": "X U Y",
+        "out": "X U Y"
+    },
+    {
+        "in": "UU",
+        "out": "UU"
+    },
+    {
+        "in": "AVB",
+        "out": "AVB"
+    },
+    {
+        "in": "VXV",
+        "out": "VXV"
+    },
+    {
+        "in": "X V Y",
+        "out": "X V Y"
+    },
+    {
+        "in": "VV",
+        "out": "VV"
+    },
+    {
+        "in": "AWB",
+        "out": "AWB"
+    },
+    {
+        "in": "WXW",
+        "out": "WXW"
+    },
+    {
+        "in": "X W Y",
+        "out": "X W Y"
+    },
+    {
+        "in": "WW",
+        "out": "WW"
+    },
+    {
+        "in": "AXB",
+        "out": "AXB"
+    },
+    {
+        "in": "XXX",
+        "out": "XXX"
+    },
+    {
+        "in": "X X Y",
+        "out": "X X Y"
+    },
+    {
+        "in": "XX",
+        "out": "XX"
+    },
+    {
+        "in": "AYB",
+        "out": "AYB"
+    },
+    {
+        "in": "YXY",
+        "out": "YXY"
+    },
+    {
+        "in": "X Y Y",
+        "out": "X Y Y"
+    },
+    {
+        "in": "YY",
+        "out": "YY"
+    },
+    {
+        "in": "AZB",
+        "out": "AZB"
+    },
+    {
+        "in": "ZXZ",
+        "out": "ZXZ"
+    },
+    {
+        "in": "X Z Y",
+        "out": "X Z Y"
+    },
+    {
+        "in": "ZZ",
+        "out": "ZZ"
+    },
+    {
+        "in": "A[B",
+        "out": "A[B"
+    },
+    {
+        "in": "[X[",
+        "out": "[X["
+    },
+    {
+        "in": "X [ Y",
+        "out": "X [ Y"
+    },
+    {
+        "in": "[[",
+        "out": "[["
+    },
+    {
+        "in": "A\\B",
+        "out": "A\\B"
+    },
+    {
+        "in": "\\X\\",
+        "out": "\\X\\"
+    },
+    {
+        "in": "X \\ Y",
+        "out": "X \\ Y"
+    },
+    {
+        "in": "\\\\",
+        "out": "\\\\"
+    },
+    {
+        "in": "A]B",
+        "out": "A]B"
+    },
+    {
+        "in": "]X]",
+        "out": "]X]"
+    },
+    {
+        "in": "X ] Y",
+        "out": "X ] Y"
+    },
+    {
+        "in": "]]",
+        "out": "]]"
+    },
+    {
+        "in": "A^B",
+        "out": "A^B"
+    },
+    {
+        "in": "^X^",
+        "out": "^X^"
+    },
+    {
+        "in": "X ^ Y",
+        "out": "X ^ Y"
+    },
+    {
+        "in": "^^",
+        "out": "^^"
+    },
+    {
+        "in": "A_B",
+        "out": "A_B"
+    },
+    {
+        "in": "_X_",
+        "out": "_X_"
+    },
+    {
+        "in": "X _ Y",
+        "out": "X _ Y"
+    },
+    {
+        "in": "__",
+        "out": "__"
+    },
+    {
+        "in": "A`B",
+        "out": "A`B"
+    },
+    {
+        "in": "`X`",
+        "out": "`X`"
+    },
+    {
+        "in": "X ` Y",
+        "out": "X ` Y"
+    },
+    {
+        "in": "``",
+        "out": "``"
+    },
+    {
+        "in": "AaB",
+        "out": "AAB"
+    },
+    {
+        "in": "aXa",
+        "out": "AXA"
+    },
+    {
+        "in": "X a Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "aa",
+        "out": "AA"
+    },
+    {
+        "in": "AbB",
+        "out": "ABB"
+    },
+    {
+        "in": "bXb",
+        "out": "BXB"
+    },
+    {
+        "in": "X b Y",
+        "out": "X B Y"
+    },
+    {
+        "in": "bb",
+        "out": "BB"
+    },
+    {
+        "in": "AcB",
+        "out": "ACB"
+    },
+    {
+        "in": "cXc",
+        "out": "CXC"
+    },
+    {
+        "in": "X c Y",
+        "out": "X C Y"
+    },
+    {
+        "in": "cc",
+        "out": "CC"
+    },
+    {
+        "in": "AdB",
+        "out": "ADB"
+    },
+    {
+        "in": "dXd",
+        "out": "DXD"
+    },
+    {
+        "in": "X d Y",
+        "out": "X D Y"
+    },
+    {
+        "in": "dd",
+        "out": "DD"
+    },
+    {
+        "in": "AeB",
+        "out": "AEB"
+    },
+    {
+        "in": "eXe",
+        "out": "EXE"
+    },
+    {
+        "in": "X e Y",
+        "out": "X E Y"
+    },
+    {
+        "in": "ee",
+        "out": "EE"
+    },
+    {
+        "in": "AfB",
+        "out": "AFB"
+    },
+    {
+        "in": "fXf",
+        "out": "FXF"
+    },
+    {
+        "in": "X f Y",
+        "out": "X F Y"
+    },
+    {
+        "in": "ff",
+        "out": "FF"
+    },
+    {
+        "in": "AgB",
+        "out": "AGB"
+    },
+    {
+        "in": "gXg",
+        "out": "GXG"
+    },
+    {
+        "in": "X g Y",
+        "out": "X G Y"
+    },
+    {
+        "in": "gg",
+        "out": "GG"
+    },
+    {
+        "in": "AhB",
+        "out": "AHB"
+    },
+    {
+        "in": "hXh",
+        "out": "HXH"
+    },
+    {
+        "in": "X h Y",
+        "out": "X H Y"
+    },
+    {
+        "in": "hh",
+        "out": "HH"
+    },
+    {
+        "in": "AiB",
+        "out": "AIB"
+    },
+    {
+        "in": "iXi",
+        "out": "IXI"
+    },
+    {
+        "in": "X i Y",
+        "out": "X I Y"
+    },
+    {
+        "in": "ii",
+        "out": "II"
+    },
+    {
+        "in": "AjB",
+        "out": "AJB"
+    },
+    {
+        "in": "jXj",
+        "out": "JXJ"
+    },
+    {
+        "in": "X j Y",
+        "out": "X J Y"
+    },
+    {
+        "in": "jj",
+        "out": "JJ"
+    },
+    {
+        "in": "AkB",
+        "out": "AKB"
+    },
+    {
+        "in": "kXk",
+        "out": "KXK"
+    },
+    {
+        "in": "X k Y",
+        "out": "X K Y"
+    },
+    {
+        "in": "kk",
+        "out": "KK"
+    },
+    {
+        "in": "AlB",
+        "out": "ALB"
+    },
+    {
+        "in": "lXl",
+        "out": "LXL"
+    },
+    {
+        "in": "X l Y",
+        "out": "X L Y"
+    },
+    {
+        "in": "ll",
+        "out": "LL"
+    },
+    {
+        "in": "AmB",
+        "out": "AMB"
+    },
+    {
+        "in": "mXm",
+        "out": "MXM"
+    },
+    {
+        "in": "X m Y",
+        "out": "X M Y"
+    },
+    {
+        "in": "mm",
+        "out": "MM"
+    },
+    {
+        "in": "AnB",
+        "out": "ANB"
+    },
+    {
+        "in": "nXn",
+        "out": "NXN"
+    },
+    {
+        "in": "X n Y",
+        "out": "X N Y"
+    },
+    {
+        "in": "nn",
+        "out": "NN"
+    },
+    {
+        "in": "AoB",
+        "out": "AOB"
+    },
+    {
+        "in": "oXo",
+        "out": "OXO"
+    },
+    {
+        "in": "X o Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "oo",
+        "out": "OO"
+    },
+    {
+        "in": "ApB",
+        "out": "APB"
+    },
+    {
+        "in": "pXp",
+        "out": "PXP"
+    },
+    {
+        "in": "X p Y",
+        "out": "X P Y"
+    },
+    {
+        "in": "pp",
+        "out": "PP"
+    },
+    {
+        "in": "AqB",
+        "out": "AQB"
+    },
+    {
+        "in": "qXq",
+        "out": "QXQ"
+    },
+    {
+        "in": "X q Y",
+        "out": "X Q Y"
+    },
+    {
+        "in": "qq",
+        "out": "QQ"
+    },
+    {
+        "in": "ArB",
+        "out": "ARB"
+    },
+    {
+        "in": "rXr",
+        "out": "RXR"
+    },
+    {
+        "in": "X r Y",
+        "out": "X R Y"
+    },
+    {
+        "in": "rr",
+        "out": "RR"
+    },
+    {
+        "in": "AsB",
+        "out": "ASB"
+    },
+    {
+        "in": "sXs",
+        "out": "SXS"
+    },
+    {
+        "in": "X s Y",
+        "out": "X S Y"
+    },
+    {
+        "in": "ss",
+        "out": "SS"
+    },
+    {
+        "in": "AtB",
+        "out": "ATB"
+    },
+    {
+        "in": "tXt",
+        "out": "TXT"
+    },
+    {
+        "in": "X t Y",
+        "out": "X T Y"
+    },
+    {
+        "in": "tt",
+        "out": "TT"
+    },
+    {
+        "in": "AuB",
+        "out": "AUB"
+    },
+    {
+        "in": "uXu",
+        "out": "UXU"
+    },
+    {
+        "in": "X u Y",
+        "out": "X U Y"
+    },
+    {
+        "in": "uu",
+        "out": "UU"
+    },
+    {
+        "in": "AvB",
+        "out": "AVB"
+    },
+    {
+        "in": "vXv",
+        "out": "VXV"
+    },
+    {
+        "in": "X v Y",
+        "out": "X V Y"
+    },
+    {
+        "in": "vv",
+        "out": "VV"
+    },
+    {
+        "in": "AwB",
+        "out": "AWB"
+    },
+    {
+        "in": "wXw",
+        "out": "WXW"
+    },
+    {
+        "in": "X w Y",
+        "out": "X W Y"
+    },
+    {
+        "in": "ww",
+        "out": "WW"
+    },
+    {
+        "in": "AxB",
+        "out": "AXB"
+    },
+    {
+        "in": "xXx",
+        "out": "XXX"
+    },
+    {
+        "in": "X x Y",
+        "out": "X X Y"
+    },
+    {
+        "in": "xx",
+        "out": "XX"
+    },
+    {
+        "in": "AyB",
+        "out": "AYB"
+    },
+    {
+        "in": "yXy",
+        "out": "YXY"
+    },
+    {
+        "in": "X y Y",
+        "out": "X Y Y"
+    },
+    {
+        "in": "yy",
+        "out": "YY"
+    },
+    {
+        "in": "AzB",
+        "out": "AZB"
+    },
+    {
+        "in": "zXz",
+        "out": "ZXZ"
+    },
+    {
+        "in": "X z Y",
+        "out": "X Z Y"
+    },
+    {
+        "in": "zz",
+        "out": "ZZ"
+    },
+    {
+        "in": "A{B",
+        "out": "A{B"
+    },
+    {
+        "in": "{X{",
+        "out": "{X{"
+    },
+    {
+        "in": "X { Y",
+        "out": "X { Y"
+    },
+    {
+        "in": "{{",
+        "out": "{{"
+    },
+    {
+        "in": "A|B",
+        "out": "A|B"
+    },
+    {
+        "in": "|X|",
+        "out": "|X|"
+    },
+    {
+        "in": "X | Y",
+        "out": "X | Y"
+    },
+    {
+        "in": "||",
+        "out": "||"
+    },
+    {
+        "in": "A}B",
+        "out": "A}B"
+    },
+    {
+        "in": "}X}",
+        "out": "}X}"
+    },
+    {
+        "in": "X } Y",
+        "out": "X } Y"
+    },
+    {
+        "in": "}}",
+        "out": "}}"
+    },
+    {
+        "in": "A~B",
+        "out": "A~B"
+    },
+    {
+        "in": "~X~",
+        "out": "~X~"
+    },
+    {
+        "in": "X ~ Y",
+        "out": "X ~ Y"
+    },
+    {
+        "in": "~~",
+        "out": "~~"
+    },
+    {
+        "in": "AB",
+        "out": "AB"
+    },
+    {
+        "in": "X",
+        "out": "X"
+    },
+    {
+        "in": "X  Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "",
+        "out": ""
+    },
+    {
+        "in": "A\u0080B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0080X\u0080",
+        "out": "X"
+    },
+    {
+        "in": "X \u0080 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0080\u0080",
+        "out": ""
+    },
+    {
+        "in": "A\u0081B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0081X\u0081",
+        "out": "X"
+    },
+    {
+        "in": "X \u0081 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0081\u0081",
+        "out": ""
+    },
+    {
+        "in": "A\u0082B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0082X\u0082",
+        "out": "X"
+    },
+    {
+        "in": "X \u0082 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0082\u0082",
+        "out": ""
+    },
+    {
+        "in": "A\u0083B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0083X\u0083",
+        "out": "X"
+    },
+    {
+        "in": "X \u0083 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0083\u0083",
+        "out": ""
+    },
+    {
+        "in": "A\u0084B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0084X\u0084",
+        "out": "X"
+    },
+    {
+        "in": "X \u0084 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0084\u0084",
+        "out": ""
+    },
+    {
+        "in": "A\u0085B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0085X\u0085",
+        "out": "X"
+    },
+    {
+        "in": "X \u0085 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0085\u0085",
+        "out": ""
+    },
+    {
+        "in": "A\u0086B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0086X\u0086",
+        "out": "X"
+    },
+    {
+        "in": "X \u0086 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0086\u0086",
+        "out": ""
+    },
+    {
+        "in": "A\u0087B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0087X\u0087",
+        "out": "X"
+    },
+    {
+        "in": "X \u0087 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0087\u0087",
+        "out": ""
+    },
+    {
+        "in": "A\u0088B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0088X\u0088",
+        "out": "X"
+    },
+    {
+        "in": "X \u0088 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0088\u0088",
+        "out": ""
+    },
+    {
+        "in": "A\u0089B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0089X\u0089",
+        "out": "X"
+    },
+    {
+        "in": "X \u0089 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0089\u0089",
+        "out": ""
+    },
+    {
+        "in": "A\u008aB",
+        "out": "AB"
+    },
+    {
+        "in": "\u008aX\u008a",
+        "out": "X"
+    },
+    {
+        "in": "X \u008a Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u008a\u008a",
+        "out": ""
+    },
+    {
+        "in": "A\u008bB",
+        "out": "AB"
+    },
+    {
+        "in": "\u008bX\u008b",
+        "out": "X"
+    },
+    {
+        "in": "X \u008b Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u008b\u008b",
+        "out": ""
+    },
+    {
+        "in": "A\u008cB",
+        "out": "AB"
+    },
+    {
+        "in": "\u008cX\u008c",
+        "out": "X"
+    },
+    {
+        "in": "X \u008c Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u008c\u008c",
+        "out": ""
+    },
+    {
+        "in": "A\u008dB",
+        "out": "AB"
+    },
+    {
+        "in": "\u008dX\u008d",
+        "out": "X"
+    },
+    {
+        "in": "X \u008d Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u008d\u008d",
+        "out": ""
+    },
+    {
+        "in": "A\u008eB",
+        "out": "AB"
+    },
+    {
+        "in": "\u008eX\u008e",
+        "out": "X"
+    },
+    {
+        "in": "X \u008e Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u008e\u008e",
+        "out": ""
+    },
+    {
+        "in": "A\u008fB",
+        "out": "AB"
+    },
+    {
+        "in": "\u008fX\u008f",
+        "out": "X"
+    },
+    {
+        "in": "X \u008f Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u008f\u008f",
+        "out": ""
+    },
+    {
+        "in": "A\u0090B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0090X\u0090",
+        "out": "X"
+    },
+    {
+        "in": "X \u0090 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0090\u0090",
+        "out": ""
+    },
+    {
+        "in": "A\u0091B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0091X\u0091",
+        "out": "X"
+    },
+    {
+        "in": "X \u0091 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0091\u0091",
+        "out": ""
+    },
+    {
+        "in": "A\u0092B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0092X\u0092",
+        "out": "X"
+    },
+    {
+        "in": "X \u0092 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0092\u0092",
+        "out": ""
+    },
+    {
+        "in": "A\u0093B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0093X\u0093",
+        "out": "X"
+    },
+    {
+        "in": "X \u0093 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0093\u0093",
+        "out": ""
+    },
+    {
+        "in": "A\u0094B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0094X\u0094",
+        "out": "X"
+    },
+    {
+        "in": "X \u0094 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0094\u0094",
+        "out": ""
+    },
+    {
+        "in": "A\u0095B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0095X\u0095",
+        "out": "X"
+    },
+    {
+        "in": "X \u0095 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0095\u0095",
+        "out": ""
+    },
+    {
+        "in": "A\u0096B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0096X\u0096",
+        "out": "X"
+    },
+    {
+        "in": "X \u0096 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0096\u0096",
+        "out": ""
+    },
+    {
+        "in": "A\u0097B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0097X\u0097",
+        "out": "X"
+    },
+    {
+        "in": "X \u0097 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0097\u0097",
+        "out": ""
+    },
+    {
+        "in": "A\u0098B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0098X\u0098",
+        "out": "X"
+    },
+    {
+        "in": "X \u0098 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0098\u0098",
+        "out": ""
+    },
+    {
+        "in": "A\u0099B",
+        "out": "AB"
+    },
+    {
+        "in": "\u0099X\u0099",
+        "out": "X"
+    },
+    {
+        "in": "X \u0099 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u0099\u0099",
+        "out": ""
+    },
+    {
+        "in": "A\u009aB",
+        "out": "AB"
+    },
+    {
+        "in": "\u009aX\u009a",
+        "out": "X"
+    },
+    {
+        "in": "X \u009a Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u009a\u009a",
+        "out": ""
+    },
+    {
+        "in": "A\u009bB",
+        "out": "AB"
+    },
+    {
+        "in": "\u009bX\u009b",
+        "out": "X"
+    },
+    {
+        "in": "X \u009b Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u009b\u009b",
+        "out": ""
+    },
+    {
+        "in": "A\u009cB",
+        "out": "AB"
+    },
+    {
+        "in": "\u009cX\u009c",
+        "out": "X"
+    },
+    {
+        "in": "X \u009c Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u009c\u009c",
+        "out": ""
+    },
+    {
+        "in": "A\u009dB",
+        "out": "AB"
+    },
+    {
+        "in": "\u009dX\u009d",
+        "out": "X"
+    },
+    {
+        "in": "X \u009d Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u009d\u009d",
+        "out": ""
+    },
+    {
+        "in": "A\u009eB",
+        "out": "AB"
+    },
+    {
+        "in": "\u009eX\u009e",
+        "out": "X"
+    },
+    {
+        "in": "X \u009e Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u009e\u009e",
+        "out": ""
+    },
+    {
+        "in": "A\u009fB",
+        "out": "AB"
+    },
+    {
+        "in": "\u009fX\u009f",
+        "out": "X"
+    },
+    {
+        "in": "X \u009f Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u009f\u009f",
+        "out": ""
+    },
+    {
+        "in": "A\u00a0B",
+        "out": "A B"
+    },
+    {
+        "in": "\u00a0X\u00a0",
+        "out": " X "
+    },
+    {
+        "in": "X \u00a0 Y",
+        "out": "X   Y"
+    },
+    {
+        "in": "\u00a0\u00a0",
+        "out": "  "
+    },
+    {
+        "in": "A\u00a1B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00a1X\u00a1",
+        "out": "X"
+    },
+    {
+        "in": "X \u00a1 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00a1\u00a1",
+        "out": ""
+    },
+    {
+        "in": "A\u00a2B",
+        "out": "ACB"
+    },
+    {
+        "in": "\u00a2X\u00a2",
+        "out": "CXC"
+    },
+    {
+        "in": "X \u00a2 Y",
+        "out": "X C Y"
+    },
+    {
+        "in": "\u00a2\u00a2",
+        "out": "CC"
+    },
+    {
+        "in": "A\u00a3B",
+        "out": "APSB"
+    },
+    {
+        "in": "\u00a3X\u00a3",
+        "out": "PSXPS"
+    },
+    {
+        "in": "X \u00a3 Y",
+        "out": "X PS Y"
+    },
+    {
+        "in": "\u00a3\u00a3",
+        "out": "PSPS"
+    },
+    {
+        "in": "A\u00a4B",
+        "out": "A$?B"
+    },
+    {
+        "in": "\u00a4X\u00a4",
+        "out": "$?X$?"
+    },
+    {
+        "in": "X \u00a4 Y",
+        "out": "X $? Y"
+    },
+    {
+        "in": "\u00a4\u00a4",
+        "out": "$?$?"
+    },
+    {
+        "in": "A\u00a5B",
+        "out": "AYENB"
+    },
+    {
+        "in": "\u00a5X\u00a5",
+        "out": "YENXYEN"
+    },
+    {
+        "in": "X \u00a5 Y",
+        "out": "X YEN Y"
+    },
+    {
+        "in": "\u00a5\u00a5",
+        "out": "YENYEN"
+    },
+    {
+        "in": "A\u00a6B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00a6X\u00a6",
+        "out": "X"
+    },
+    {
+        "in": "X \u00a6 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00a6\u00a6",
+        "out": ""
+    },
+    {
+        "in": "A\u00a7B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00a7X\u00a7",
+        "out": "X"
+    },
+    {
+        "in": "X \u00a7 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00a7\u00a7",
+        "out": ""
+    },
+    {
+        "in": "A\u00a8B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00a8X\u00a8",
+        "out": "X"
+    },
+    {
+        "in": "X \u00a8 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00a8\u00a8",
+        "out": ""
+    },
+    {
+        "in": "A\u00a9B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00a9X\u00a9",
+        "out": "X"
+    },
+    {
+        "in": "X \u00a9 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00a9\u00a9",
+        "out": ""
+    },
+    {
+        "in": "A\u00aaB",
+        "out": "AAB"
+    },
+    {
+        "in": "\u00aaX\u00aa",
+        "out": "AXA"
+    },
+    {
+        "in": "X \u00aa Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "\u00aa\u00aa",
+        "out": "AA"
+    },
+    {
+        "in": "A\u00abB",
+        "out": "A<<B"
+    },
+    {
+        "in": "\u00abX\u00ab",
+        "out": "<<X<<"
+    },
+    {
+        "in": "X \u00ab Y",
+        "out": "X << Y"
+    },
+    {
+        "in": "\u00ab\u00ab",
+        "out": "<<<<"
+    },
+    {
+        "in": "A\u00acB",
+        "out": "AB"
+    },
+    {
+        "in": "\u00acX\u00ac",
+        "out": "X"
+    },
+    {
+        "in": "X \u00ac Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00ac\u00ac",
+        "out": ""
+    },
+    {
+        "in": "A\u00adB",
+        "out": "AB"
+    },
+    {
+        "in": "\u00adX\u00ad",
+        "out": "X"
+    },
+    {
+        "in": "X \u00ad Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00ad\u00ad",
+        "out": ""
+    },
+    {
+        "in": "A\u00aeB",
+        "out": "AB"
+    },
+    {
+        "in": "\u00aeX\u00ae",
+        "out": "X"
+    },
+    {
+        "in": "X \u00ae Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00ae\u00ae",
+        "out": ""
+    },
+    {
+        "in": "A\u00afB",
+        "out": "AB"
+    },
+    {
+        "in": "\u00afX\u00af",
+        "out": "X"
+    },
+    {
+        "in": "X \u00af Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00af\u00af",
+        "out": ""
+    },
+    {
+        "in": "A\u00b0B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00b0X\u00b0",
+        "out": "X"
+    },
+    {
+        "in": "X \u00b0 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00b0\u00b0",
+        "out": ""
+    },
+    {
+        "in": "A\u00b1B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00b1X\u00b1",
+        "out": "X"
+    },
+    {
+        "in": "X \u00b1 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00b1\u00b1",
+        "out": ""
+    },
+    {
+        "in": "A\u00b2B",
+        "out": "A2B"
+    },
+    {
+        "in": "\u00b2X\u00b2",
+        "out": "2X2"
+    },
+    {
+        "in": "X \u00b2 Y",
+        "out": "X 2 Y"
+    },
+    {
+        "in": "\u00b2\u00b2",
+        "out": "22"
+    },
+    {
+        "in": "A\u00b3B",
+        "out": "A3B"
+    },
+    {
+        "in": "\u00b3X\u00b3",
+        "out": "3X3"
+    },
+    {
+        "in": "X \u00b3 Y",
+        "out": "X 3 Y"
+    },
+    {
+        "in": "\u00b3\u00b3",
+        "out": "33"
+    },
+    {
+        "in": "A\u00b4B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00b4X\u00b4",
+        "out": "X"
+    },
+    {
+        "in": "X \u00b4 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00b4\u00b4",
+        "out": ""
+    },
+    {
+        "in": "A\u00b5B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00b5X\u00b5",
+        "out": "X"
+    },
+    {
+        "in": "X \u00b5 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00b5\u00b5",
+        "out": ""
+    },
+    {
+        "in": "A\u00b6B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00b6X\u00b6",
+        "out": "X"
+    },
+    {
+        "in": "X \u00b6 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00b6\u00b6",
+        "out": ""
+    },
+    {
+        "in": "A\u00b7B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00b7X\u00b7",
+        "out": "X"
+    },
+    {
+        "in": "X \u00b7 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00b7\u00b7",
+        "out": ""
+    },
+    {
+        "in": "A\u00b8B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00b8X\u00b8",
+        "out": "X"
+    },
+    {
+        "in": "X \u00b8 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00b8\u00b8",
+        "out": ""
+    },
+    {
+        "in": "A\u00b9B",
+        "out": "A1B"
+    },
+    {
+        "in": "\u00b9X\u00b9",
+        "out": "1X1"
+    },
+    {
+        "in": "X \u00b9 Y",
+        "out": "X 1 Y"
+    },
+    {
+        "in": "\u00b9\u00b9",
+        "out": "11"
+    },
+    {
+        "in": "A\u00baB",
+        "out": "AOB"
+    },
+    {
+        "in": "\u00baX\u00ba",
+        "out": "OXO"
+    },
+    {
+        "in": "X \u00ba Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "\u00ba\u00ba",
+        "out": "OO"
+    },
+    {
+        "in": "A\u00bbB",
+        "out": "A>>B"
+    },
+    {
+        "in": "\u00bbX\u00bb",
+        "out": ">>X>>"
+    },
+    {
+        "in": "X \u00bb Y",
+        "out": "X >> Y"
+    },
+    {
+        "in": "\u00bb\u00bb",
+        "out": ">>>>"
+    },
+    {
+        "in": "A\u00bcB",
+        "out": "AB"
+    },
+    {
+        "in": "\u00bcX\u00bc",
+        "out": "X"
+    },
+    {
+        "in": "X \u00bc Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00bc\u00bc",
+        "out": ""
+    },
+    {
+        "in": "A\u00bdB",
+        "out": "AB"
+    },
+    {
+        "in": "\u00bdX\u00bd",
+        "out": "X"
+    },
+    {
+        "in": "X \u00bd Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00bd\u00bd",
+        "out": ""
+    },
+    {
+        "in": "A\u00beB",
+        "out": "AB"
+    },
+    {
+        "in": "\u00beX\u00be",
+        "out": "X"
+    },
+    {
+        "in": "X \u00be Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00be\u00be",
+        "out": ""
+    },
+    {
+        "in": "A\u00bfB",
+        "out": "AB"
+    },
+    {
+        "in": "\u00bfX\u00bf",
+        "out": "X"
+    },
+    {
+        "in": "X \u00bf Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00bf\u00bf",
+        "out": ""
+    },
+    {
+        "in": "A\u00c0B",
+        "out": "AAB"
+    },
+    {
+        "in": "\u00c0X\u00c0",
+        "out": "AXA"
+    },
+    {
+        "in": "X \u00c0 Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "\u00c0\u00c0",
+        "out": "AA"
+    },
+    {
+        "in": "A\u00c1B",
+        "out": "AAB"
+    },
+    {
+        "in": "\u00c1X\u00c1",
+        "out": "AXA"
+    },
+    {
+        "in": "X \u00c1 Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "\u00c1\u00c1",
+        "out": "AA"
+    },
+    {
+        "in": "A\u00c2B",
+        "out": "AAB"
+    },
+    {
+        "in": "\u00c2X\u00c2",
+        "out": "AXA"
+    },
+    {
+        "in": "X \u00c2 Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "\u00c2\u00c2",
+        "out": "AA"
+    },
+    {
+        "in": "A\u00c3B",
+        "out": "AAB"
+    },
+    {
+        "in": "\u00c3X\u00c3",
+        "out": "AXA"
+    },
+    {
+        "in": "X \u00c3 Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "\u00c3\u00c3",
+        "out": "AA"
+    },
+    {
+        "in": "A\u00c4B",
+        "out": "AAB"
+    },
+    {
+        "in": "\u00c4X\u00c4",
+        "out": "AXA"
+    },
+    {
+        "in": "X \u00c4 Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "\u00c4\u00c4",
+        "out": "AA"
+    },
+    {
+        "in": "A\u00c5B",
+        "out": "AAB"
+    },
+    {
+        "in": "\u00c5X\u00c5",
+        "out": "AXA"
+    },
+    {
+        "in": "X \u00c5 Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "\u00c5\u00c5",
+        "out": "AA"
+    },
+    {
+        "in": "A\u00c6B",
+        "out": "AAEB"
+    },
+    {
+        "in": "\u00c6X\u00c6",
+        "out": "AEXAE"
+    },
+    {
+        "in": "X \u00c6 Y",
+        "out": "X AE Y"
+    },
+    {
+        "in": "\u00c6\u00c6",
+        "out": "AEAE"
+    },
+    {
+        "in": "A\u00c7B",
+        "out": "ACB"
+    },
+    {
+        "in": "\u00c7X\u00c7",
+        "out": "CXC"
+    },
+    {
+        "in": "X \u00c7 Y",
+        "out": "X C Y"
+    },
+    {
+        "in": "\u00c7\u00c7",
+        "out": "CC"
+    },
+    {
+        "in": "A\u00c8B",
+        "out": "AEB"
+    },
+    {
+        "in": "\u00c8X\u00c8",
+        "out": "EXE"
+    },
+    {
+        "in": "X \u00c8 Y",
+        "out": "X E Y"
+    },
+    {
+        "in": "\u00c8\u00c8",
+        "out": "EE"
+    },
+    {
+        "in": "A\u00c9B",
+        "out": "AEB"
+    },
+    {
+        "in": "\u00c9X\u00c9",
+        "out": "EXE"
+    },
+    {
+        "in": "X \u00c9 Y",
+        "out": "X E Y"
+    },
+    {
+        "in": "\u00c9\u00c9",
+        "out": "EE"
+    },
+    {
+        "in": "A\u00caB",
+        "out": "AEB"
+    },
+    {
+        "in": "\u00caX\u00ca",
+        "out": "EXE"
+    },
+    {
+        "in": "X \u00ca Y",
+        "out": "X E Y"
+    },
+    {
+        "in": "\u00ca\u00ca",
+        "out": "EE"
+    },
+    {
+        "in": "A\u00cbB",
+        "out": "AEB"
+    },
+    {
+        "in": "\u00cbX\u00cb",
+        "out": "EXE"
+    },
+    {
+        "in": "X \u00cb Y",
+        "out": "X E Y"
+    },
+    {
+        "in": "\u00cb\u00cb",
+        "out": "EE"
+    },
+    {
+        "in": "A\u00ccB",
+        "out": "AIB"
+    },
+    {
+        "in": "\u00ccX\u00cc",
+        "out": "IXI"
+    },
+    {
+        "in": "X \u00cc Y",
+        "out": "X I Y"
+    },
+    {
+        "in": "\u00cc\u00cc",
+        "out": "II"
+    },
+    {
+        "in": "A\u00cdB",
+        "out": "AIB"
+    },
+    {
+        "in": "\u00cdX\u00cd",
+        "out": "IXI"
+    },
+    {
+        "in": "X \u00cd Y",
+        "out": "X I Y"
+    },
+    {
+        "in": "\u00cd\u00cd",
+        "out": "II"
+    },
+    {
+        "in": "A\u00ceB",
+        "out": "AIB"
+    },
+    {
+        "in": "\u00ceX\u00ce",
+        "out": "IXI"
+    },
+    {
+        "in": "X \u00ce Y",
+        "out": "X I Y"
+    },
+    {
+        "in": "\u00ce\u00ce",
+        "out": "II"
+    },
+    {
+        "in": "A\u00cfB",
+        "out": "AIB"
+    },
+    {
+        "in": "\u00cfX\u00cf",
+        "out": "IXI"
+    },
+    {
+        "in": "X \u00cf Y",
+        "out": "X I Y"
+    },
+    {
+        "in": "\u00cf\u00cf",
+        "out": "II"
+    },
+    {
+        "in": "A\u00d0B",
+        "out": "ADB"
+    },
+    {
+        "in": "\u00d0X\u00d0",
+        "out": "DXD"
+    },
+    {
+        "in": "X \u00d0 Y",
+        "out": "X D Y"
+    },
+    {
+        "in": "\u00d0\u00d0",
+        "out": "DD"
+    },
+    {
+        "in": "A\u00d1B",
+        "out": "ANB"
+    },
+    {
+        "in": "\u00d1X\u00d1",
+        "out": "NXN"
+    },
+    {
+        "in": "X \u00d1 Y",
+        "out": "X N Y"
+    },
+    {
+        "in": "\u00d1\u00d1",
+        "out": "NN"
+    },
+    {
+        "in": "A\u00d2B",
+        "out": "AOB"
+    },
+    {
+        "in": "\u00d2X\u00d2",
+        "out": "OXO"
+    },
+    {
+        "in": "X \u00d2 Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "\u00d2\u00d2",
+        "out": "OO"
+    },
+    {
+        "in": "A\u00d3B",
+        "out": "AOB"
+    },
+    {
+        "in": "\u00d3X\u00d3",
+        "out": "OXO"
+    },
+    {
+        "in": "X \u00d3 Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "\u00d3\u00d3",
+        "out": "OO"
+    },
+    {
+        "in": "A\u00d4B",
+        "out": "AOB"
+    },
+    {
+        "in": "\u00d4X\u00d4",
+        "out": "OXO"
+    },
+    {
+        "in": "X \u00d4 Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "\u00d4\u00d4",
+        "out": "OO"
+    },
+    {
+        "in": "A\u00d5B",
+        "out": "AOB"
+    },
+    {
+        "in": "\u00d5X\u00d5",
+        "out": "OXO"
+    },
+    {
+        "in": "X \u00d5 Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "\u00d5\u00d5",
+        "out": "OO"
+    },
+    {
+        "in": "A\u00d6B",
+        "out": "AOB"
+    },
+    {
+        "in": "\u00d6X\u00d6",
+        "out": "OXO"
+    },
+    {
+        "in": "X \u00d6 Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "\u00d6\u00d6",
+        "out": "OO"
+    },
+    {
+        "in": "A\u00d7B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00d7X\u00d7",
+        "out": "X"
+    },
+    {
+        "in": "X \u00d7 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00d7\u00d7",
+        "out": ""
+    },
+    {
+        "in": "A\u00d8B",
+        "out": "AOB"
+    },
+    {
+        "in": "\u00d8X\u00d8",
+        "out": "OXO"
+    },
+    {
+        "in": "X \u00d8 Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "\u00d8\u00d8",
+        "out": "OO"
+    },
+    {
+        "in": "A\u00d9B",
+        "out": "AUB"
+    },
+    {
+        "in": "\u00d9X\u00d9",
+        "out": "UXU"
+    },
+    {
+        "in": "X \u00d9 Y",
+        "out": "X U Y"
+    },
+    {
+        "in": "\u00d9\u00d9",
+        "out": "UU"
+    },
+    {
+        "in": "A\u00daB",
+        "out": "AUB"
+    },
+    {
+        "in": "\u00daX\u00da",
+        "out": "UXU"
+    },
+    {
+        "in": "X \u00da Y",
+        "out": "X U Y"
+    },
+    {
+        "in": "\u00da\u00da",
+        "out": "UU"
+    },
+    {
+        "in": "A\u00dbB",
+        "out": "AUB"
+    },
+    {
+        "in": "\u00dbX\u00db",
+        "out": "UXU"
+    },
+    {
+        "in": "X \u00db Y",
+        "out": "X U Y"
+    },
+    {
+        "in": "\u00db\u00db",
+        "out": "UU"
+    },
+    {
+        "in": "A\u00dcB",
+        "out": "AUB"
+    },
+    {
+        "in": "\u00dcX\u00dc",
+        "out": "UXU"
+    },
+    {
+        "in": "X \u00dc Y",
+        "out": "X U Y"
+    },
+    {
+        "in": "\u00dc\u00dc",
+        "out": "UU"
+    },
+    {
+        "in": "A\u00ddB",
+        "out": "AYB"
+    },
+    {
+        "in": "\u00ddX\u00dd",
+        "out": "YXY"
+    },
+    {
+        "in": "X \u00dd Y",
+        "out": "X Y Y"
+    },
+    {
+        "in": "\u00dd\u00dd",
+        "out": "YY"
+    },
+    {
+        "in": "A\u00deB",
+        "out": "ATHB"
+    },
+    {
+        "in": "\u00deX\u00de",
+        "out": "THXTH"
+    },
+    {
+        "in": "X \u00de Y",
+        "out": "X TH Y"
+    },
+    {
+        "in": "\u00de\u00de",
+        "out": "THTH"
+    },
+    {
+        "in": "A\u00dfB",
+        "out": "ASSB"
+    },
+    {
+        "in": "\u00dfX\u00df",
+        "out": "SSXSS"
+    },
+    {
+        "in": "X \u00df Y",
+        "out": "X SS Y"
+    },
+    {
+        "in": "\u00df\u00df",
+        "out": "SSSS"
+    },
+    {
+        "in": "A\u00e0B",
+        "out": "AAB"
+    },
+    {
+        "in": "\u00e0X\u00e0",
+        "out": "AXA"
+    },
+    {
+        "in": "X \u00e0 Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "\u00e0\u00e0",
+        "out": "AA"
+    },
+    {
+        "in": "A\u00e1B",
+        "out": "AAB"
+    },
+    {
+        "in": "\u00e1X\u00e1",
+        "out": "AXA"
+    },
+    {
+        "in": "X \u00e1 Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "\u00e1\u00e1",
+        "out": "AA"
+    },
+    {
+        "in": "A\u00e2B",
+        "out": "AAB"
+    },
+    {
+        "in": "\u00e2X\u00e2",
+        "out": "AXA"
+    },
+    {
+        "in": "X \u00e2 Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "\u00e2\u00e2",
+        "out": "AA"
+    },
+    {
+        "in": "A\u00e3B",
+        "out": "AAB"
+    },
+    {
+        "in": "\u00e3X\u00e3",
+        "out": "AXA"
+    },
+    {
+        "in": "X \u00e3 Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "\u00e3\u00e3",
+        "out": "AA"
+    },
+    {
+        "in": "A\u00e4B",
+        "out": "AAB"
+    },
+    {
+        "in": "\u00e4X\u00e4",
+        "out": "AXA"
+    },
+    {
+        "in": "X \u00e4 Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "\u00e4\u00e4",
+        "out": "AA"
+    },
+    {
+        "in": "A\u00e5B",
+        "out": "AAB"
+    },
+    {
+        "in": "\u00e5X\u00e5",
+        "out": "AXA"
+    },
+    {
+        "in": "X \u00e5 Y",
+        "out": "X A Y"
+    },
+    {
+        "in": "\u00e5\u00e5",
+        "out": "AA"
+    },
+    {
+        "in": "A\u00e6B",
+        "out": "AAEB"
+    },
+    {
+        "in": "\u00e6X\u00e6",
+        "out": "AEXAE"
+    },
+    {
+        "in": "X \u00e6 Y",
+        "out": "X AE Y"
+    },
+    {
+        "in": "\u00e6\u00e6",
+        "out": "AEAE"
+    },
+    {
+        "in": "A\u00e7B",
+        "out": "ACB"
+    },
+    {
+        "in": "\u00e7X\u00e7",
+        "out": "CXC"
+    },
+    {
+        "in": "X \u00e7 Y",
+        "out": "X C Y"
+    },
+    {
+        "in": "\u00e7\u00e7",
+        "out": "CC"
+    },
+    {
+        "in": "A\u00e8B",
+        "out": "AEB"
+    },
+    {
+        "in": "\u00e8X\u00e8",
+        "out": "EXE"
+    },
+    {
+        "in": "X \u00e8 Y",
+        "out": "X E Y"
+    },
+    {
+        "in": "\u00e8\u00e8",
+        "out": "EE"
+    },
+    {
+        "in": "A\u00e9B",
+        "out": "AEB"
+    },
+    {
+        "in": "\u00e9X\u00e9",
+        "out": "EXE"
+    },
+    {
+        "in": "X \u00e9 Y",
+        "out": "X E Y"
+    },
+    {
+        "in": "\u00e9\u00e9",
+        "out": "EE"
+    },
+    {
+        "in": "A\u00eaB",
+        "out": "AEB"
+    },
+    {
+        "in": "\u00eaX\u00ea",
+        "out": "EXE"
+    },
+    {
+        "in": "X \u00ea Y",
+        "out": "X E Y"
+    },
+    {
+        "in": "\u00ea\u00ea",
+        "out": "EE"
+    },
+    {
+        "in": "A\u00ebB",
+        "out": "AEB"
+    },
+    {
+        "in": "\u00ebX\u00eb",
+        "out": "EXE"
+    },
+    {
+        "in": "X \u00eb Y",
+        "out": "X E Y"
+    },
+    {
+        "in": "\u00eb\u00eb",
+        "out": "EE"
+    },
+    {
+        "in": "A\u00ecB",
+        "out": "AIB"
+    },
+    {
+        "in": "\u00ecX\u00ec",
+        "out": "IXI"
+    },
+    {
+        "in": "X \u00ec Y",
+        "out": "X I Y"
+    },
+    {
+        "in": "\u00ec\u00ec",
+        "out": "II"
+    },
+    {
+        "in": "A\u00edB",
+        "out": "AIB"
+    },
+    {
+        "in": "\u00edX\u00ed",
+        "out": "IXI"
+    },
+    {
+        "in": "X \u00ed Y",
+        "out": "X I Y"
+    },
+    {
+        "in": "\u00ed\u00ed",
+        "out": "II"
+    },
+    {
+        "in": "A\u00eeB",
+        "out": "AIB"
+    },
+    {
+        "in": "\u00eeX\u00ee",
+        "out": "IXI"
+    },
+    {
+        "in": "X \u00ee Y",
+        "out": "X I Y"
+    },
+    {
+        "in": "\u00ee\u00ee",
+        "out": "II"
+    },
+    {
+        "in": "A\u00efB",
+        "out": "AIB"
+    },
+    {
+        "in": "\u00efX\u00ef",
+        "out": "IXI"
+    },
+    {
+        "in": "X \u00ef Y",
+        "out": "X I Y"
+    },
+    {
+        "in": "\u00ef\u00ef",
+        "out": "II"
+    },
+    {
+        "in": "A\u00f0B",
+        "out": "ADB"
+    },
+    {
+        "in": "\u00f0X\u00f0",
+        "out": "DXD"
+    },
+    {
+        "in": "X \u00f0 Y",
+        "out": "X D Y"
+    },
+    {
+        "in": "\u00f0\u00f0",
+        "out": "DD"
+    },
+    {
+        "in": "A\u00f1B",
+        "out": "ANB"
+    },
+    {
+        "in": "\u00f1X\u00f1",
+        "out": "NXN"
+    },
+    {
+        "in": "X \u00f1 Y",
+        "out": "X N Y"
+    },
+    {
+        "in": "\u00f1\u00f1",
+        "out": "NN"
+    },
+    {
+        "in": "A\u00f2B",
+        "out": "AOB"
+    },
+    {
+        "in": "\u00f2X\u00f2",
+        "out": "OXO"
+    },
+    {
+        "in": "X \u00f2 Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "\u00f2\u00f2",
+        "out": "OO"
+    },
+    {
+        "in": "A\u00f3B",
+        "out": "AOB"
+    },
+    {
+        "in": "\u00f3X\u00f3",
+        "out": "OXO"
+    },
+    {
+        "in": "X \u00f3 Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "\u00f3\u00f3",
+        "out": "OO"
+    },
+    {
+        "in": "A\u00f4B",
+        "out": "AOB"
+    },
+    {
+        "in": "\u00f4X\u00f4",
+        "out": "OXO"
+    },
+    {
+        "in": "X \u00f4 Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "\u00f4\u00f4",
+        "out": "OO"
+    },
+    {
+        "in": "A\u00f5B",
+        "out": "AOB"
+    },
+    {
+        "in": "\u00f5X\u00f5",
+        "out": "OXO"
+    },
+    {
+        "in": "X \u00f5 Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "\u00f5\u00f5",
+        "out": "OO"
+    },
+    {
+        "in": "A\u00f6B",
+        "out": "AOB"
+    },
+    {
+        "in": "\u00f6X\u00f6",
+        "out": "OXO"
+    },
+    {
+        "in": "X \u00f6 Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "\u00f6\u00f6",
+        "out": "OO"
+    },
+    {
+        "in": "A\u00f7B",
+        "out": "AB"
+    },
+    {
+        "in": "\u00f7X\u00f7",
+        "out": "X"
+    },
+    {
+        "in": "X \u00f7 Y",
+        "out": "X  Y"
+    },
+    {
+        "in": "\u00f7\u00f7",
+        "out": ""
+    },
+    {
+        "in": "A\u00f8B",
+        "out": "AOB"
+    },
+    {
+        "in": "\u00f8X\u00f8",
+        "out": "OXO"
+    },
+    {
+        "in": "X \u00f8 Y",
+        "out": "X O Y"
+    },
+    {
+        "in": "\u00f8\u00f8",
+        "out": "OO"
+    },
+    {
+        "in": "A\u00f9B",
+        "out": "AUB"
+    },
+    {
+        "in": "\u00f9X\u00f9",
+        "out": "UXU"
+    },
+    {
+        "in": "X \u00f9 Y",
+        "out": "X U Y"
+    },
+    {
+        "in": "\u00f9\u00f9",
+        "out": "UU"
+    },
+    {
+        "in": "A\u00faB",
+        "out": "AUB"
+    },
+    {
+        "in": "\u00faX\u00fa",
+        "out": "UXU"
+    },
+    {
+        "in": "X \u00fa Y",
+        "out": "X U Y"
+    },
+    {
+        "in": "\u00fa\u00fa",
+        "out": "UU"
+    },
+    {
+        "in": "A\u00fbB",
+        "out": "AUB"
+    },
+    {
+        "in": "\u00fbX\u00fb",
+        "out": "UXU"
+    },
+    {
+        "in": "X \u00fb Y",
+        "out": "X U Y"
+    },
+    {
+        "in": "\u00fb\u00fb",
+        "out": "UU"
+    },
+    {
+        "in": "A\u00fcB",
+        "out": "AUB"
+    },
+    {
+        "in": "\u00fcX\u00fc",
+        "out": "UXU"
+    },
+    {
+        "in": "X \u00fc Y",
+        "out": "X U Y"
+    },
+    {
+        "in": "\u00fc\u00fc",
+        "out": "UU"
+    },
+    {
+        "in": "A\u00fdB",
+        "out": "AYB"
+    },
+    {
+        "in": "\u00fdX\u00fd",
+        "out": "YXY"
+    },
+    {
+        "in": "X \u00fd Y",
+        "out": "X Y Y"
+    },
+    {
+        "in": "\u00fd\u00fd",
+        "out": "YY"
+    },
+    {
+        "in": "A\u00feB",
+        "out": "ATHB"
+    },
+    {
+        "in": "\u00feX\u00fe",
+        "out": "THXTH"
+    },
+    {
+        "in": "X \u00fe Y",
+        "out": "X TH Y"
+    },
+    {
+        "in": "\u00fe\u00fe",
+        "out": "THTH"
+    },
+    {
+        "in": "A\u00ffB",
+        "out": "AYB"
+    },
+    {
+        "in": "\u00ffX\u00ff",
+        "out": "YXY"
+    },
+    {
+        "in": "X \u00ff Y",
+        "out": "X Y Y"
+    },
+    {
+        "in": "\u00ff\u00ff",
+        "out": "YY"
+    },
+    {
+        "in": "  Maria   da Silva  ",
+        "out": "MARIA DA SILVA"
+    },
+    {
+        "in": "SANT\u00b4ANNA",
+        "out": "SANTANNA"
+    },
+    {
+        "in": "JOS\u00c9 D'\u00c1VILA",
+        "out": "JOSE D'AVILA"
+    },
+    {
+        "in": "STRA\u00dfE",
+        "out": "STRASSE"
+    },
+    {
+        "in": "\u00c6LFRIC",
+        "out": "AELFRIC"
+    },
+    {
+        "in": "\u00a0ANA\u00a0",
+        "out": " ANA "
+    },
+    {
+        "in": "ANA\u00a0\u00a0LIMA",
+        "out": "ANA  LIMA"
+    },
+    {
+        "in": "A\t\tB\nC",
+        "out": "A B C"
+    },
+    {
+        "in": "\u000bX\u000b",
+        "out": "X"
+    },
+    {
+        "in": "\fX\f",
+        "out": " X "
+    },
+    {
+        "in": "M\u00dcLLER",
+        "out": "MULLER"
+    },
+    {
+        "in": "Jo\u00e3o da Concei\u00e7\u00e3o",
+        "out": "JOAO DA CONCEICAO"
+    },
+    {
+        "in": "\u00d1u\u00f1ez",
+        "out": "NUNEZ"
+    },
+    {
+        "in": "FR\u00c8RE",
+        "out": "FRERE"
+    },
+    {
+        "in": "\u00d8YVIND",
+        "out": "OYVIND"
+    },
+    {
+        "in": "\u00deOR",
+        "out": "THOR"
+    },
+    {
+        "in": "\u00f0",
+        "out": "D"
+    },
+    {
+        "in": "\u0085NOME\u0085",
+        "out": "NOME"
+    },
+    {
+        "in": "\u001cNOME\u001f",
+        "out": "NOME"
+    },
+    {
+        "in": "",
+        "out": ""
+    },
+    {
+        "in": "   ",
+        "out": ""
+    },
+    {
+        "in": "\u00a0",
+        "out": " "
+    }
+]
