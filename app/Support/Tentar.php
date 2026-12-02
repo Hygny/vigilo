@@ -50,12 +50,18 @@ final class Tentar
         try {
             return $consulta();
         } catch (Throwable $e) {
-            Log::warning($rotulo.': a consulta falhou — detalhes omitidos (dado pessoal)', [
-                'erro' => $e::class,
-                'codigo' => (string) $e->getCode(),
-            ]);
+            self::registrarSemVazar($rotulo, $e);
 
             return null;
         }
+    }
+
+    /** O registro do semVazar, para quem precisa tratar a falha por conta própria. */
+    public static function registrarSemVazar(string $rotulo, Throwable $e): void
+    {
+        Log::warning($rotulo.': a consulta falhou — detalhes omitidos (dado pessoal)', [
+            'erro' => $e::class,
+            'codigo' => (string) $e->getCode(),
+        ]);
     }
 }

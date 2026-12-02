@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Console\Commands\SweepDevedores;
+use App\Console\Commands\SweepPessoasMonitoradas;
 use App\Models\PessoaConsulta;
 use App\Models\WebhookDelivery;
 use Illuminate\Foundation\Inspiring;
@@ -71,6 +72,15 @@ Schedule::command('vigilo:varrer-devedores')
     ->cron(SweepDevedores::CRON)
     ->timezone((string) config('risco.sweep.timezone'))
     ->name('vigilo-devedores')
+    ->withoutOverlapping(120)
+    ->runInBackground();
+
+// Pessoas físicas devedoras monitoradas (Vigilo interno): bem NOVO vira alerta
+// na tela e e-mail sem dado pessoal, só para quem pode ver dado sensível.
+Schedule::command('vigilo:varrer-pessoas')
+    ->cron(SweepPessoasMonitoradas::CRON)
+    ->timezone((string) config('risco.sweep.timezone'))
+    ->name('vigilo-pessoas-monitoradas')
     ->withoutOverlapping(120)
     ->runInBackground();
 

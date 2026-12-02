@@ -29,13 +29,26 @@
             </form>
         </x-ui.card>
 
+        @if (session('status'))
+            <div class="rounded-btn border border-line bg-surface px-4 py-3 text-sm text-ink-2">{{ session('status') }}</div>
+        @endif
+
         @if ($r !== null)
             {{-- Pessoa --}}
             <x-ui.card class="p-[22px]">
-                <div class="flex flex-wrap items-center gap-2">
-                    <x-ui.icon name="person_search" :size="20" class="text-accent" />
-                    <h2 class="text-[15px] font-semibold text-ink">{{ $r->nome ?? 'Pessoa' }}</h2>
-                    <span class="font-mono text-[13px] text-ink-muted">{{ $C::formatado($r->cpf) }}</span>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="flex flex-wrap items-center gap-2">
+                        <x-ui.icon name="person_search" :size="20" class="text-accent" />
+                        <h2 class="text-[15px] font-semibold text-ink">{{ $r->nome ?? 'Pessoa' }}</h2>
+                        <span class="font-mono text-[13px] text-ink-muted">{{ $C::formatado($r->cpf) }}</span>
+                    </span>
+                    @if ($r->nome !== null)
+                        @if ($monitorada)
+                            <a href="{{ route('recuperacao.pessoas') }}" wire:navigate class="{{ $selo }} bg-ok-soft text-ok hover:underline">monitorada desde {{ $monitorada->desde->format('d/m/Y') }}</a>
+                        @else
+                            <x-ui.button type="button" variant="secondary" icon="notifications" wire:click="monitorar(@js($r->nome))">Monitorar esta pessoa</x-ui.button>
+                        @endif
+                    @endif
                 </div>
 
                 @if ($r->nomesConfirmados !== [])

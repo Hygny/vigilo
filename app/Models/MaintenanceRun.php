@@ -47,6 +47,9 @@ final class MaintenanceRun extends Model
     /** Varredura diária das devedoras monitoradas (vigilo:varrer-devedores). */
     public const KIND_DEVEDORES = 'devedores';
 
+    /** Varredura diária das pessoas físicas monitoradas (vigilo:varrer-pessoas). */
+    public const KIND_PESSOAS = 'pessoas_monitoradas';
+
     /** Cópia semanal das marcas do INPI na VM (registrada pelo reimport-mensal.sh via vigilo:rotina). */
     public const KIND_MARCAS_INPI = 'marcas_inpi';
 

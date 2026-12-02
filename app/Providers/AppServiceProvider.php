@@ -11,6 +11,7 @@ use App\Providers\Cnpj\LocalCnpjProvider;
 use App\Services\Admin\StatusRotinas;
 use App\Services\Asaas\AsaasClient;
 use App\Services\Bens\AeronavesLookup;
+use App\Services\Bens\FontesBensLookup;
 use App\Services\Bens\IndiciosEsvaziamento;
 use App\Services\Bens\InpiAtivosLookup;
 use App\Services\Bens\MarcasLookup;
@@ -19,6 +20,7 @@ use App\Services\Contratos\RecebimentosPublicos;
 use App\Services\Graph\OwnershipGraphService;
 use App\Services\Pessoas\BensSociosPf;
 use App\Services\Pessoas\ConsultaCpf;
+use App\Services\Pessoas\PessoaMonitor;
 use App\Services\Risco\DirtyListLookup;
 use App\Services\Risco\PgfnLookup;
 use App\Services\Risco\PortalTransparenciaClient;
@@ -144,6 +146,13 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->singleton(DetalhesEmpresaLookup::class, fn (): DetalhesEmpresaLookup => new DetalhesEmpresaLookup(
             connection: (string) config('cnpj.providers.local.connection', 'cnpj'),
+        ));
+
+        $this->app->singleton(PessoaMonitor::class, fn (): PessoaMonitor => new PessoaMonitor(
+            connection: (string) config('cnpj.providers.local.connection', 'cnpj'),
+            aeronaves: $this->app->make(AeronavesLookup::class),
+            fontes: $this->app->make(FontesBensLookup::class),
+            timeoutMs: (int) config('cnpj.pessoas.timeout_ms', 5000),
         ));
 
         $this->app->singleton(ConsultaCpf::class, fn (): ConsultaCpf => new ConsultaCpf(

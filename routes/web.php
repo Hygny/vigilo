@@ -26,6 +26,7 @@ use App\Livewire\Pessoas\Perfil as PessoasPerfil;
 use App\Livewire\Portfolios\Index as PortfolioIndex;
 use App\Livewire\Portfolios\Show as PortfolioShow;
 use App\Livewire\Recuperacao\Index as RecuperacaoIndex;
+use App\Livewire\Recuperacao\Pessoas as RecuperacaoPessoas;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -50,6 +51,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('empresas/{cnpj}/recuperacao', EmpresasRecuperacao::class)->where('cnpj', '[0-9]{14}')->name('empresas.recuperacao');
 
     Route::get('recuperacao', RecuperacaoIndex::class)->name('recuperacao.index');
+    // Pessoas físicas monitoradas (Vigilo interno): a permissão é conferida no componente, em todo request.
+    Route::get('recuperacao/pessoas', RecuperacaoPessoas::class)->name('recuperacao.pessoas');
 
     // Busca de PESSOAS (sócios) por nome. A página da pessoa vai pela chave opaca
     // (uuid) — nome e CPF mascarado nunca na URL.

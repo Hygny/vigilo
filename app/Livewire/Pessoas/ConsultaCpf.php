@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace App\Livewire\Pessoas;
 
+use App\Jobs\SincronizarPessoaJob;
+use App\Models\PessoaMonitorada;
 use App\Models\User;
 use App\Services\Pessoas\ConsultaCpf as ConsultaCpfService;
+use App\Services\Pessoas\PessoaMonitor;
 use App\Services\Sensiveis\AuditoriaSensivel;
 use App\Support\Cpf;
 use App\Support\NomeSocio;
+use App\Support\Tentar;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Throwable;
 
 /**
  * Consulta por CPF (Vigilo interno): só para quem pode ver dado sensível
@@ -94,10 +99,50 @@ class ConsultaCpf extends Component
         $this->nomeEscolhido = $nome;
     }
 
-    public function render(ConsultaCpfService $consulta): View
+    /**
+     * Passa a monitorar a pessoa (CPF consultado + o nome em uso) na organização
+     * do usuário: a varredura diária avisa de bem novo. Registrado como
+     * `monitorar_pf`; a 1ª checagem só grava a linha de base (job).
+     */
+    public function monitorar(string $nome, PessoaMonitor $monitor, AuditoriaSensivel $auditoria): void
     {
+        abort_if($this->consultado === null, 404);
+
+        $nome = mb_substr(trim($nome), 0, 200);
+        $organizacao = $this->usuario()->organization_id;
+        abort_if($nome === '', 422);
+        abort_if($organizacao === null, 403);
+        abort_unless($auditoria->liberar($this->usuario(), 'monitorar_pf', $this->consultado, 'nome:'.NomeSocio::norm($nome)), 403);
+
+        try {
+            [$pessoa, $nova] = $monitor->monitorar($organizacao, $this->consultado, $nome, $this->usuario());
+        } catch (Throwable $e) {
+            Tentar::registrarSemVazar('Monitorar pessoa física', $e); // o SQL traria os 6 dígitos + nome
+            $this->addError('cpf', 'Não foi possível ligar o monitoramento agora. Tente de novo em instantes.');
+
+            return;
+        }
+
+        if ($nova) {
+            SincronizarPessoaJob::dispatch($pessoa->id);
+        }
+
+        session()->flash('status', $nova
+            ? 'Pessoa monitorada: a partir de agora avisamos de bem novo em nome dela (Recuperação → Pessoas físicas monitoradas).'
+            : 'Esta pessoa já era monitorada pela sua organização.');
+    }
+
+    public function render(ConsultaCpfService $consulta, PessoaMonitor $monitor): View
+    {
+        $r = $this->consultado !== null ? $consulta->para($this->consultado, $this->nomeEscolhido) : null;
+        $organizacao = auth()->user()?->organization_id;
+
         return view('livewire.pessoas.consulta-cpf', [
-            'r' => $this->consultado !== null ? $consulta->para($this->consultado, $this->nomeEscolhido) : null,
+            'r' => $r,
+            // Selo "monitorada desde": falhou a leitura, só não mostra o selo.
+            'monitorada' => $r?->nome !== null && $organizacao !== null
+                ? Tentar::semVazar('Consulta por CPF: pessoa monitorada', fn (): ?PessoaMonitorada => $monitor->monitorada($organizacao, $r->meio, $r->nome))
+                : null,
         ]);
     }
 

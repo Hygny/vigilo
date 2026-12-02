@@ -7,6 +7,14 @@
             <p class="mt-1 text-sm text-ink-muted">Devedoras que a sua organização monitora: avisamos quando surge bem, crédito a receber ou possível sucessora nova.</p>
         </div>
 
+        {{-- Vigilo interno: pessoas físicas monitoradas, só para quem pode ver dado sensível. --}}
+        @if (auth()->user()?->podeVerDadosSensiveis())
+            <a href="{{ route('recuperacao.pessoas') }}" wire:navigate class="flex items-center justify-between gap-3 rounded-btn border border-line bg-surface px-4 py-3 text-sm shadow-card hover:bg-surface-2">
+                <span class="flex flex-wrap items-center gap-2 text-ink"><x-ui.icon name="person_search" :size="20" class="text-accent" /><span class="font-medium">Pessoas físicas monitoradas</span><span class="text-[12.5px] text-ink-muted">· dado sensível, acesso registrado</span></span>
+                <x-ui.icon name="chevron_right" :size="20" class="text-ink-muted" />
+            </a>
+        @endif
+
         @if ($devedoras->isEmpty())
             <x-ui.card class="p-[22px]">
                 <div class="flex items-start gap-3">

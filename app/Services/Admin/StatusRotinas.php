@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Admin;
 
 use App\Console\Commands\SweepDevedores;
+use App\Console\Commands\SweepPessoasMonitoradas;
 use App\DTO\Admin\RotinaStatus;
 use App\Models\MaintenanceRun;
 use App\Services\Risco\SancoesLocais;
@@ -47,6 +48,7 @@ final class StatusRotinas
             $this->simples(MaintenanceRun::KIND_FONTE_CVM, 'Ações e participações (CVM)', 'candlestick_chart', 'todo dia às 07:30'),
             $this->simples(MaintenanceRun::KIND_RISCO_AO_REDOR, 'Risco das empresas ligadas (alertas)', 'hub', 'todo dia às 09:30 e 12:30'),
             $this->simples(MaintenanceRun::KIND_DEVEDORES, 'Monitoramento de devedoras (alertas)', 'move_down', SweepDevedores::HORARIOS),
+            $this->simples(MaintenanceRun::KIND_PESSOAS, 'Monitoramento de pessoas físicas (alertas)', 'person_search', SweepPessoasMonitoradas::HORARIOS),
             $this->buscaPessoas(),
             $this->marcasInpi(),
             $this->inpiAtivos(),
