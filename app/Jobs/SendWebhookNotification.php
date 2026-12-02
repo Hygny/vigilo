@@ -36,8 +36,8 @@ class SendWebhookNotification implements ShouldQueue
     {
         $organization = Organization::find($this->organizationId);
 
-        // Config removida no meio do caminho → nada a entregar.
-        if ($organization === null || ! $organization->hasWebhook()) {
+        // Config removida, ou organização bloqueada depois de enfileirar → nada a entregar.
+        if ($organization === null || ! $organization->hasWebhook() || $organization->isSuspended()) {
             return;
         }
 

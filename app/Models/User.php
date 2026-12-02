@@ -72,6 +72,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Pode ver dado sensível de pessoa física (CPF completo etc.): o super-admin,
+     * ou admin de organização interna ativa. Toda exibição é auditada
+     * (App\Services\Sensiveis\AuditoriaSensivel).
+     */
+    public function podeVerDadosSensiveis(): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        $organizacao = $this->organization;
+
+        return $this->isAdmin() && $organizacao !== null && $organizacao->isInterna() && ! $organizacao->isSuspended();
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

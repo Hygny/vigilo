@@ -32,6 +32,8 @@
         <env name="CNPJ_DB_PORT" value="1"/>
         <!-- Nunca a chave real do Portal nos testes (os que precisam configuram e fazem Http::fake). -->
         <env name="PORTAL_TRANSPARENCIA_API_KEY" value=""/>
+        <!-- Os testes de cobrança/quota existentes rodam com os planos ligados; os do modo interno desligam. -->
+        <env name="PLANOS_ATIVOS" value="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

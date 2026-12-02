@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Asaas\AsaasClient;
 use App\Services\Asaas\Exceptions\AsaasException;
 use App\Services\Billing\SubscriptionService;
+use App\Support\Planos;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -23,6 +24,7 @@ class Index extends Component
 {
     public function mount(): void
     {
+        abort_unless(Planos::ativos(), 404); // ferramenta interna: sem planos
         abort_unless($this->currentUser()->isAdmin(), 403);
     }
 

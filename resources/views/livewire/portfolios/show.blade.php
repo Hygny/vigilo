@@ -47,7 +47,8 @@
             <form wire:submit="addCompany" class="space-y-3.5 rounded-card border border-line bg-surface p-[22px] shadow-card">
                 <div class="flex items-center gap-2"><x-ui.icon name="add_business" :size="20" class="text-accent" /><h2 class="text-[15px] font-semibold text-ink">Adicionar empresa</h2></div>
 
-                {{-- Uso da quota do plano (CNPJs monitorados na organização toda) --}}
+                {{-- Uso da quota do plano (CNPJs monitorados na organização toda) — só com os planos ligados --}}
+                @if (\App\Support\Planos::ativos())
                 <div class="rounded-btn border border-line bg-surface-2 px-3 py-2">
                     <div class="flex items-center justify-between text-[12px]">
                         <span class="font-semibold text-ink-2">Plano {{ $planUsage['plan'] }}</span>
@@ -58,6 +59,7 @@
                         <div class="h-full rounded-full {{ $pct >= 100 ? 'bg-danger' : ($pct >= 80 ? 'bg-hl' : 'bg-primary') }}" style="width: {{ $pct }}%"></div>
                     </div>
                 </div>
+                @endif
 
                 <div>
                     <label for="cnpj" class="mb-1.5 block text-[13px] font-semibold text-ink">CNPJ</label>
@@ -86,7 +88,7 @@
                         @if ($importReport['rejected_total'] > 0)
                             <ul class="mt-2 max-h-40 space-y-1 overflow-y-auto text-ink-muted">
                                 @foreach ($importReport['rejected'] as $row)
-                                    <li>Linha {{ $row['line'] }}: <span class="font-mono">{{ $row['value'] ?: '(vazio)' }}</span> — {{ $row['reason'] }}</li>
+                                    <li>Linha {{ $row['line'] }}: <span class="font-mono">{{ $row['value'] ?: '(vazio)' }}</span> — {{ $row['reason'] === \App\Services\CompanyImporter::REASON_PLAN_LIMIT ? (\App\Support\Planos::ativos() ? 'limite do plano' : 'limite de CNPJs monitorados') : $row['reason'] }}</li>
                                 @endforeach
                             </ul>
                             @if ($importReport['rejected_total'] > count($importReport['rejected']))

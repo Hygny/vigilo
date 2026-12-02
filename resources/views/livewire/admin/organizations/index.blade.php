@@ -133,9 +133,14 @@
                                 <a href="{{ route('admin.organizations.show', $org) }}" wire:navigate class="font-semibold text-ink hover:underline">{{ $org->name }}</a>
                                 <div class="mt-0.5 flex items-center gap-2 text-[12px] text-ink-muted">
                                     <span>criada {{ $org->created_at?->diffForHumans() }}</span>
-                                    <x-ui.badge tone="muted">{{ $org->plan->label() }}</x-ui.badge>
+                                    @if (\App\Support\Planos::ativos())
+                                        <x-ui.badge tone="muted">{{ $org->plan->label() }}</x-ui.badge>
+                                    @endif
                                     @if ($org->isSuspended())
                                         <x-ui.badge tone="crit" dot>Suspensa</x-ui.badge>
+                                    @endif
+                                    @if ($org->isInterna())
+                                        <x-ui.badge tone="high">Interna</x-ui.badge>
                                     @endif
                                 </div>
                             </td>

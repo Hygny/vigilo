@@ -7,6 +7,7 @@ namespace App\Notifications;
 use App\Enums\Severity;
 use App\Models\ChangeEvent;
 use App\Models\MonitoredCompany;
+use App\Models\User;
 use App\Support\Cnpj;
 use App\Support\RazaoSocial;
 use Illuminate\Bus\Queueable;
@@ -35,6 +36,19 @@ class CompanyChangeDetected extends Notification implements ShouldQueue
 
     /** Company removed before delivery → drop the alert instead of failing. */
     public bool $deleteWhenMissingModels = true;
+
+    /**
+     * Organização bloqueada depois de o alerta entrar na fila: só o super-admin
+     * (se for membro) ainda recebe.
+     */
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        if (! $notifiable instanceof User || $notifiable->isSuperAdmin()) {
+            return true;
+        }
+
+        return ! ($notifiable->organization?->isSuspended() ?? false);
+    }
 
     /**
      * @param  Collection<int, ChangeEvent>  $events

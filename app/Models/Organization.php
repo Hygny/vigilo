@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\BillingStatus;
 use App\Enums\Plan;
+use App\Support\Planos;
 use Database\Factories\OrganizationFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $asaas_subscription_id
  * @property BillingStatus $billing_status
  * @property Carbon|null $suspended_at
+ * @property bool $interna
  * @property string|null $webhook_url
  * @property string|null $webhook_secret
  * @property Carbon|null $created_at
@@ -89,7 +91,21 @@ class Organization extends Model
      */
     public function maxMonitoredCompanies(): int
     {
+        // Ferramenta interna (planos desligados): sem a quota comercial do plano.
+        if (! Planos::ativos()) {
+            return Planos::limiteSemPlanos();
+        }
+
         return $this->plan->maxCompanies();
+    }
+
+    /**
+     * Organização da própria empresa (Vigilo interno): os admins dela podem ver
+     * dados sensíveis de pessoa física. Definido só pelo super-admin.
+     */
+    public function isInterna(): bool
+    {
+        return $this->interna === true;
     }
 
     /**
@@ -119,6 +135,7 @@ class Organization extends Model
             'plan' => Plan::class,
             'billing_status' => BillingStatus::class,
             'suspended_at' => 'datetime',
+            'interna' => 'boolean',
             'webhook_secret' => 'encrypted',
         ];
     }

@@ -7,6 +7,7 @@ namespace App\Services\Alerts;
 use App\Jobs\SendWebhookNotification;
 use App\Models\ChangeEvent;
 use App\Models\MonitoredCompany;
+use App\Models\User;
 use App\Notifications\CompanyChangeDetected;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
@@ -31,13 +32,18 @@ final class CompanyAlertNotifier
         }
 
         $organization = $company->portfolio->organization;
+        $suspensa = $organization->isSuspended();
 
-        if ($organization->users->isNotEmpty()) {
-            Notification::send($organization->users, new CompanyChangeDetected($company, $razaoSocial, $events));
+        // Organização bloqueada não recebe dado de monitoramento: nem e-mail aos
+        // usuários (o super-admin da plataforma, se for membro, continua), nem webhook.
+        $destinatarios = $suspensa ? $organization->users->filter(fn (User $u): bool => $u->isSuperAdmin()) : $organization->users;
+
+        if ($destinatarios->isNotEmpty()) {
+            Notification::send($destinatarios, new CompanyChangeDetected($company, $razaoSocial, $events));
         }
 
         // A entrega assinada/retry fica no job dedicado.
-        if ($organization->hasWebhook()) {
+        if (! $suspensa && $organization->hasWebhook()) {
             SendWebhookNotification::dispatch($organization->id, [
                 'event_id' => (string) Str::uuid(),
                 'event' => 'company.changes',

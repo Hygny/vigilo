@@ -10,6 +10,7 @@ use App\Models\MonitoredCompany;
 use App\Models\Organization;
 use App\Models\Portfolio;
 use App\Support\Cnpj;
+use App\Support\Planos;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -50,7 +51,9 @@ final class AddCompanyToPortfolio
         });
 
         if ($company === null) {
-            throw new CompanyNotAdded("Limite do plano {$organization->plan->label()} atingido ({$organization->maxMonitoredCompanies()} CNPJs). Faça upgrade para adicionar mais.");
+            throw new CompanyNotAdded(Planos::ativos()
+                ? "Limite do plano {$organization->plan->label()} atingido ({$organization->maxMonitoredCompanies()} CNPJs). Faça upgrade para adicionar mais."
+                : "Limite de {$organization->maxMonitoredCompanies()} CNPJs monitorados atingido.");
         }
 
         // 1ª checagem já na entrada (baseline + achado de due diligence, se a

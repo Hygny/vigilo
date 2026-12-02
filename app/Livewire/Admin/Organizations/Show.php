@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\Asaas\Exceptions\AsaasException;
 use App\Services\Billing\SubscriptionService;
 use App\Support\LastAdminGuard;
+use App\Support\Planos;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -47,6 +48,18 @@ class Show extends Component
         session()->flash('status', 'Organização suspensa.');
     }
 
+    /** Marca/desmarca a organização como interna (os admins dela passam a ver dado sensível). */
+    public function setInterna(bool $interna): void
+    {
+        abort_unless($this->currentUser()->isSuperAdmin(), 403);
+
+        $this->organization->forceFill(['interna' => $interna])->save();
+
+        session()->flash('status', $interna
+            ? 'Organização marcada como interna: os admins dela passam a ver dados sensíveis (com auditoria).'
+            : 'Organização deixou de ser interna: os admins dela não veem mais dados sensíveis.');
+    }
+
     public function reactivate(): void
     {
         abort_unless($this->currentUser()->isSuperAdmin(), 403);
@@ -61,6 +74,7 @@ class Show extends Component
     public function setPlan(string $plan, SubscriptionService $subscriptions): void
     {
         abort_unless($this->currentUser()->isSuperAdmin(), 403);
+        abort_unless(Planos::ativos(), 404); // ferramenta interna: troca de plano criaria cobrança e tiraria a suspensão
 
         $newPlan = Plan::tryFrom($plan);
 

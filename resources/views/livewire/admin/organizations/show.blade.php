@@ -19,6 +19,9 @@
                 @else
                     <x-ui.badge tone="ok" dot>Ativa</x-ui.badge>
                 @endif
+                @if ($organization->isInterna())
+                    <x-ui.badge tone="high" dot>Interna · vê dados sensíveis</x-ui.badge>
+                @endif
             </div>
             <p class="mt-1 text-sm text-ink-muted">
                 Criada {{ $organization->created_at?->diffForHumans() }}
@@ -26,12 +29,21 @@
             </p>
         </div>
 
+        <div class="flex flex-wrap items-center gap-2">
+        @if ($organization->isInterna())
+            <x-ui.button variant="secondary" icon="lock" wire:click="setInterna(false)"
+                         wire:confirm="Tirar a marca de interna? Os admins desta organização deixam de ver CPF e dados sensíveis.">Deixar de ser interna</x-ui.button>
+        @else
+            <x-ui.button variant="secondary" icon="lock_open" wire:click="setInterna(true)"
+                         wire:confirm="Marcar como organização interna? Os admins dela passam a ver CPF e dados sensíveis de pessoa física (cada consulta fica registrada).">Marcar como interna</x-ui.button>
+        @endif
         @if ($organization->isSuspended())
             <x-ui.button variant="secondary" icon="play_circle" wire:click="reactivate">Reativar</x-ui.button>
         @else
             <x-ui.button variant="danger" icon="block" wire:click="suspend"
                          wire:confirm="Suspender esta organização? Os usuários dela não conseguirão entrar.">Suspender</x-ui.button>
         @endif
+        </div>
     </div>
 
     {{-- Uso --}}
@@ -47,12 +59,13 @@
         <div class="rounded-card border border-line bg-surface px-4 py-3.5 shadow-card">
             <div class="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Empresas</div>
             <div class="mt-1 text-2xl font-bold {{ $companiesTotal > $maxCompanies ? 'text-danger' : 'text-ink' }}">
-                {{ $companiesTotal }} <span class="text-base font-medium text-ink-muted">/ {{ $maxCompanies }}</span>
+                {{ $companiesTotal }}@if (\App\Support\Planos::ativos()) <span class="text-base font-medium text-ink-muted">/ {{ $maxCompanies }}</span>@endif
             </div>
         </div>
     </div>
 
-    {{-- Plano / quota --}}
+    {{-- Plano / quota (só com os planos ligados; a ferramenta interna não tem cobrança) --}}
+    @if (\App\Support\Planos::ativos())
     <div class="mb-6 rounded-card border border-line bg-surface p-5 shadow-card">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -80,6 +93,7 @@
             </p>
         @endif
     </div>
+    @endif
 
     <div class="grid gap-6 lg:grid-cols-[1fr_360px]">
         {{-- Usuários --}}

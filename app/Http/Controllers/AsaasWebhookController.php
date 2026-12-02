@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Services\Billing\SubscriptionService;
+use App\Support\Planos;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -25,6 +26,12 @@ class AsaasWebhookController extends Controller
         // vazar o token por timing.
         abort_if($expected === '', 403);
         abort_unless(hash_equals($expected, $received), 403);
+
+        // Ferramenta interna (planos desligados): reconhece e ignora — cobrança
+        // não suspende nem rebaixa organização nenhuma.
+        if (! Planos::ativos()) {
+            return response()->noContent();
+        }
 
         $event = $request->input('event');
 

@@ -14,6 +14,7 @@ use App\Models\MonitoredCompany;
 use App\Models\Portfolio;
 use App\Services\CompanyImporter;
 use App\Support\Cnpj;
+use App\Support\Planos;
 use App\Support\ScheduleCalendar;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
@@ -266,7 +267,9 @@ class Show extends Component
         $blockedByPlan = count($report->rejectedWithReason(CompanyImporter::REASON_PLAN_LIMIT));
 
         if ($blockedByPlan > 0) {
-            $message .= " {$blockedByPlan} não entraram por limite do plano — faça upgrade.";
+            $message .= Planos::ativos()
+                ? " {$blockedByPlan} não entraram por limite do plano — faça upgrade."
+                : " {$blockedByPlan} não entraram por limite de CNPJs monitorados.";
         }
 
         if ($report->importedCount() > 0) {

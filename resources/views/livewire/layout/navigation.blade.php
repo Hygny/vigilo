@@ -25,7 +25,9 @@ new class extends Component
     if (auth()->user()?->isAdmin()) {
         $navItems[] = ['route' => 'users.index', 'active' => 'users.*', 'icon' => 'group', 'label' => 'Usuários'];
         $navItems[] = ['route' => 'integrations.index', 'active' => 'integrations.*', 'icon' => 'webhook', 'label' => 'Integrações'];
-        $navItems[] = ['route' => 'billing.index', 'active' => 'billing.*', 'icon' => 'credit_card', 'label' => 'Assinatura'];
+        if (\App\Support\Planos::ativos()) {
+            $navItems[] = ['route' => 'billing.index', 'active' => 'billing.*', 'icon' => 'credit_card', 'label' => 'Assinatura'];
+        }
     }
 @endphp
 

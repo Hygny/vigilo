@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Contracts\CnpjDataProvider;
+use App\Models\User;
 use App\Providers\Cnpj\BrasilApiProvider;
 use App\Providers\Cnpj\LocalCnpjProvider;
 use App\Services\Admin\StatusRotinas;
@@ -21,6 +22,7 @@ use App\Services\Risco\PortalTransparenciaClient;
 use App\Services\Risco\RiscoAoRedor;
 use App\Services\Risco\RiscoService;
 use App\Services\Risco\SancoesLocais;
+use App\Services\Sensiveis\AuditoriaSensivel;
 use App\Services\Vigilancia\BuscaEmpresas;
 use App\Services\Vigilancia\BuscaPessoas;
 use App\Services\Vigilancia\DetalhesEmpresaLookup;
@@ -28,6 +30,7 @@ use App\Services\Vigilancia\EmpresaLookup;
 use App\Services\Vigilancia\HistoricoLookup;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
@@ -177,6 +180,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Dado sensível de pessoa física (CPF completo): super-admin ou admin de
+        // organização interna — ver User::podeVerDadosSensiveis() e AuditoriaSensivel.
+        Gate::define(AuditoriaSensivel::GATE, fn (User $user): bool => $user->podeVerDadosSensiveis());
+
         // Caps how many company refreshes may run per minute across all workers,
         // protecting an EXTERNAL CNPJ provider (BrasilAPI) from bursts. Com a base
         // local (CNPJ_DRIVER=local) o refresh só lê dado local em milissegundos e
