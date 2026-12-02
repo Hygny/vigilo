@@ -28,3 +28,4 @@ Thumbs.db
 
 # PHPStan cache (gerado)
 /build/phpstan
+__pycache__/

@@ -12,6 +12,7 @@ Sai 0 com tudo igual; 1 listando as diferenças.
 import json
 import sys
 
+sys.dont_write_bytecode = True  # nada de __pycache__ ao lado do pgfn_carga.py
 sys.path.insert(0, sys.argv[1])
 from pgfn_carga import nome_norm  # noqa: E402
 
