@@ -5,6 +5,11 @@
 
 <livewire:empresas.ativos-registrados :cnpj="$cnpj" lazy :key="'ativos-'.$cnpj" />
 
+{{-- Vigilo interno: bens dos sócios PF só para quem pode ver dado sensível (o componente confere e registra de novo). --}}
+@if (auth()->user()?->podeVerDadosSensiveis())
+    <livewire:empresas.bens-socios-pf :cnpj="$cnpj" lazy :key="'socios-pf-'.$cnpj" />
+@endif
+
 <livewire:empresas.recebimentos-publicos :cnpj="$cnpj" lazy :key="'recebimentos-'.$cnpj" />
 
 <livewire:empresas.indicios-esvaziamento :cnpj="$cnpj" :marco="$marco" lazy :key="'esvaziamento-'.$cnpj.'-'.($marco ?? 'pgfn')" />

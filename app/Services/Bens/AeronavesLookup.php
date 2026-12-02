@@ -7,7 +7,9 @@ namespace App\Services\Bens;
 use App\DTO\Bens\Aeronave;
 use App\Support\NomeSocio;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 /**
  * Aeronaves na cópia local do RAB (ANAC). Por EMPRESA: pela raiz do CNPJ do
@@ -80,6 +82,48 @@ final class AeronavesLookup
         return $norm !== '' ? $this->buscar(fn (Builder $q) => $q->where('v.tipo', Aeronave::TIPO_PF)->where('v.nome_norm', $norm)) : [];
     }
 
+    /**
+     * Aeronaves de VÁRIAS pessoas físicas numa consulta só (bens dos sócios PF),
+     * por nome normalizado — o mesmo vínculo "só pelo nome" do daPessoa().
+     * Ativas primeiro; até LIMITE por pessoa.
+     *
+     * @param  list<string>  $nomes
+     * @return array<string, list<Aeronave>> por NomeSocio::norm do nome
+     */
+    public function daPessoas(array $nomes): array
+    {
+        $norms = array_values(array_unique(array_filter(array_map(NomeSocio::norm(...), $nomes), fn (string $n): bool => $n !== '')));
+
+        if ($norms === []) {
+            return [];
+        }
+
+        $linhas = DB::table('aeronave_vinculos as v')
+            ->join('aeronaves as a', 'a.marca', '=', 'v.marca')
+            ->where('v.tipo', Aeronave::TIPO_PF)
+            ->whereIn('v.nome_norm', $norms)
+            ->get(['a.*', 'v.nome_norm as pessoa_norm', 'v.papel', 'v.percentual', 'v.uf']);
+
+        $porPessoa = [];
+
+        foreach ($linhas->groupBy('pessoa_norm') as $norm => $daPessoa) {
+            $aeronaves = [];
+
+            foreach ($daPessoa->groupBy('marca') as $marca => $vinculos) {
+                $aeronave = $this->montar((string) $marca, $vinculos);
+
+                if ($aeronave !== null) {
+                    $aeronaves[] = $aeronave;
+                }
+            }
+
+            usort($aeronaves, fn (Aeronave $x, Aeronave $y): int => [! $x->ativa(), $x->marca] <=> [! $y->ativa(), $y->marca]);
+            $porPessoa[(string) $norm] = array_slice($aeronaves, 0, self::LIMITE);
+        }
+
+        return $porPessoa;
+    }
+
     /** @return list<string> */
     private static function bindingsAtiva(): array
     {
@@ -127,34 +171,47 @@ final class AeronavesLookup
         $out = [];
 
         foreach ($marcas as $marca) {
-            $vinculos = $linhas->get($marca);
-            $a = $vinculos?->first();
+            $aeronave = $this->montar($marca, $linhas->get($marca) ?? collect());
 
-            if ($vinculos === null || $a === null) {
-                continue;
+            if ($aeronave !== null) {
+                $out[] = $aeronave;
             }
-
-            // % e UF vêm do(s) vínculo(s) de PROPRIETÁRIO — a linha de operador
-            // não os sobrescreve. Matriz e filial coproprietárias: soma (é a mesma empresa).
-            $donos = $vinculos->where('papel', Aeronave::PAPEL_PROPRIETARIO);
-            $percentuais = $donos->pluck('percentual')->filter(fn ($p): bool => $p !== null);
-            $papeis = array_values(array_filter(Aeronave::PAPEIS, fn (string $p): bool => $vinculos->contains('papel', $p)));
-            $dono = $donos->first();
-            $uf = $dono !== null && $dono->uf !== null ? $dono->uf : $a->uf;
-
-            $out[] = new Aeronave(
-                marca: $marca,
-                modelo: $a->modelo !== null ? (string) $a->modelo : null,
-                fabricante: $a->fabricante !== null ? (string) $a->fabricante : null,
-                ano: $a->ano_fabricacao !== null ? (int) $a->ano_fabricacao : null,
-                gravame: $a->gravame !== null ? (string) $a->gravame : null,
-                comDataCancelamento: $a->data_cancelamento !== null,
-                papeis: $papeis,
-                percentual: $percentuais->isNotEmpty() ? min(100.0, (float) $percentuais->sum()) : null,
-                uf: $uf !== null ? (string) $uf : null,
-            );
         }
 
         return $out;
+    }
+
+    /**
+     * Uma aeronave a partir dos vínculos dela (linhas `a.*` + papel/percentual/uf).
+     * % e UF vêm do(s) vínculo(s) de PROPRIETÁRIO — a linha de operador não os
+     * sobrescreve. Matriz e filial coproprietárias: soma (é a mesma empresa).
+     *
+     * @param  Collection<int, stdClass>  $vinculos
+     */
+    private function montar(string $marca, Collection $vinculos): ?Aeronave
+    {
+        $a = $vinculos->first();
+
+        if ($a === null) {
+            return null;
+        }
+
+        $donos = $vinculos->where('papel', Aeronave::PAPEL_PROPRIETARIO);
+        $percentuais = $donos->pluck('percentual')->filter(fn ($p): bool => $p !== null);
+        $papeis = array_values(array_filter(Aeronave::PAPEIS, fn (string $p): bool => $vinculos->contains('papel', $p)));
+        $dono = $donos->first();
+        $uf = $dono !== null && $dono->uf !== null ? $dono->uf : $a->uf;
+
+        return new Aeronave(
+            marca: $marca,
+            modelo: $a->modelo !== null ? (string) $a->modelo : null,
+            fabricante: $a->fabricante !== null ? (string) $a->fabricante : null,
+            ano: $a->ano_fabricacao !== null ? (int) $a->ano_fabricacao : null,
+            gravame: $a->gravame !== null ? (string) $a->gravame : null,
+            comDataCancelamento: $a->data_cancelamento !== null,
+            papeis: $papeis,
+            percentual: $percentuais->isNotEmpty() ? min(100.0, (float) $percentuais->sum()) : null,
+            uf: $uf !== null ? (string) $uf : null,
+        );
     }
 }

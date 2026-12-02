@@ -17,6 +17,7 @@ use App\Services\Bens\MarcasLookup;
 use App\Services\Contratos\ContratosPublicos;
 use App\Services\Contratos\RecebimentosPublicos;
 use App\Services\Graph\OwnershipGraphService;
+use App\Services\Pessoas\BensSociosPf;
 use App\Services\Pessoas\ConsultaCpf;
 use App\Services\Risco\DirtyListLookup;
 use App\Services\Risco\PgfnLookup;
@@ -149,6 +150,12 @@ class AppServiceProvider extends ServiceProvider
             connection: (string) config('cnpj.providers.local.connection', 'cnpj'),
             busca: $this->app->make(BuscaPessoas::class),
             aeronaves: $this->app->make(AeronavesLookup::class),
+        ));
+
+        $this->app->singleton(BensSociosPf::class, fn (): BensSociosPf => new BensSociosPf(
+            connection: (string) config('cnpj.providers.local.connection', 'cnpj'),
+            aeronaves: $this->app->make(AeronavesLookup::class),
+            timeoutMs: (int) config('cnpj.pessoas.timeout_ms', 5000),
         ));
 
         $this->app->singleton(BuscaPessoas::class, fn (): BuscaPessoas => new BuscaPessoas(
