@@ -10,12 +10,14 @@ use App\Providers\Cnpj\BrasilApiProvider;
 use App\Providers\Cnpj\LocalCnpjProvider;
 use App\Services\Admin\StatusRotinas;
 use App\Services\Asaas\AsaasClient;
+use App\Services\Bens\AeronavesLookup;
 use App\Services\Bens\IndiciosEsvaziamento;
 use App\Services\Bens\InpiAtivosLookup;
 use App\Services\Bens\MarcasLookup;
 use App\Services\Contratos\ContratosPublicos;
 use App\Services\Contratos\RecebimentosPublicos;
 use App\Services\Graph\OwnershipGraphService;
+use App\Services\Pessoas\ConsultaCpf;
 use App\Services\Risco\DirtyListLookup;
 use App\Services\Risco\PgfnLookup;
 use App\Services\Risco\PortalTransparenciaClient;
@@ -141,6 +143,12 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->singleton(DetalhesEmpresaLookup::class, fn (): DetalhesEmpresaLookup => new DetalhesEmpresaLookup(
             connection: (string) config('cnpj.providers.local.connection', 'cnpj'),
+        ));
+
+        $this->app->singleton(ConsultaCpf::class, fn (): ConsultaCpf => new ConsultaCpf(
+            connection: (string) config('cnpj.providers.local.connection', 'cnpj'),
+            busca: $this->app->make(BuscaPessoas::class),
+            aeronaves: $this->app->make(AeronavesLookup::class),
         ));
 
         $this->app->singleton(BuscaPessoas::class, fn (): BuscaPessoas => new BuscaPessoas(

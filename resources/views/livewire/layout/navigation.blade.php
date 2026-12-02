@@ -19,8 +19,13 @@ new class extends Component
         ['route' => 'portfolios.index', 'active' => 'portfolios.*', 'icon' => 'folder_open', 'label' => 'Portfólios'],
         ['route' => 'alerts.index', 'active' => 'alerts.*', 'icon' => 'notifications', 'label' => 'Alertas'],
         ['route' => 'recuperacao.index', 'active' => ['recuperacao.*', 'companies.recuperacao', 'empresas.recuperacao'], 'icon' => 'account_balance_wallet', 'label' => 'Recuperação'],
-        ['route' => 'empresas.busca', 'active' => ['empresas.busca', 'empresas.perfil', 'empresas.grafo', 'pessoas.*'], 'icon' => 'search', 'label' => 'Busca'],
+        ['route' => 'empresas.busca', 'active' => ['empresas.busca', 'empresas.perfil', 'empresas.grafo', 'pessoas.busca', 'pessoas.perfil', 'pessoas.grafo'], 'icon' => 'search', 'label' => 'Busca'],
     ];
+
+    // Vigilo interno: consulta por CPF só para quem pode ver dado sensível.
+    if (auth()->user()?->podeVerDadosSensiveis()) {
+        $navItems[] = ['route' => 'pessoas.cpf', 'active' => 'pessoas.cpf', 'icon' => 'person_search', 'label' => 'CPF'];
+    }
 
     if (auth()->user()?->isAdmin()) {
         $navItems[] = ['route' => 'users.index', 'active' => 'users.*', 'icon' => 'group', 'label' => 'Usuários'];

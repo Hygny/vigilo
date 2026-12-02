@@ -20,6 +20,7 @@ use App\Livewire\Empresas\Perfil as EmpresasPerfil;
 use App\Livewire\Empresas\Recuperacao as EmpresasRecuperacao;
 use App\Livewire\Integrations\Index as Integrations;
 use App\Livewire\Pessoas\Busca as PessoasBusca;
+use App\Livewire\Pessoas\ConsultaCpf as PessoasConsultaCpf;
 use App\Livewire\Pessoas\Grafo as PessoasGrafo;
 use App\Livewire\Pessoas\Perfil as PessoasPerfil;
 use App\Livewire\Portfolios\Index as PortfolioIndex;
@@ -53,6 +54,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Busca de PESSOAS (sócios) por nome. A página da pessoa vai pela chave opaca
     // (uuid) — nome e CPF mascarado nunca na URL.
     Route::get('pessoas', PessoasBusca::class)->name('pessoas.busca');
+    // Consulta por CPF (Vigilo interno): a permissão é conferida no componente, em todo request.
+    Route::get('pessoas/cpf', PessoasConsultaCpf::class)->name('pessoas.cpf');
     Route::get('pessoas/{chave}', PessoasPerfil::class)->where('chave', '[0-9a-fA-F-]{36}')->name('pessoas.perfil');
     Route::get('pessoas/{chave}/grafo', PessoasGrafo::class)->where('chave', '[0-9a-fA-F-]{36}')->name('pessoas.grafo');
 

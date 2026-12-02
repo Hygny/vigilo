@@ -47,6 +47,9 @@ final class BuscaPessoas
     /** Homônimos listados na página da pessoa. */
     public const MAX_HOMONIMOS = 20;
 
+    /** Sócios listados por CPF mascarado na consulta por CPF (pessoas diferentes com os mesmos 6 dígitos). */
+    public const CANDIDATOS_POR_DOCUMENTO = 200;
+
     private const ORDEM_MATRIZ = '0001';
 
     /** `identificador_de_socio` da Receita: pessoa física e estrangeiro (1 = PJ, fora da busca). */
@@ -186,6 +189,61 @@ final class BuscaPessoas
                 homonimos: array_values(array_map(fn (object $h): PessoaEncontrada => $this->pessoaEncontrada((array) $h), $homonimos->all())),
             );
         });
+    }
+
+    /**
+     * Sócios PF com este CPF mascarado (`***456789**`), de vários nomes — os
+     * candidatos de uma consulta por CPF (Vigilo interno). Mais empresas
+     * primeiro; até $limite, com o total de nomes (o GROUP BY agrega a máscara
+     * inteira de qualquer jeito, então contar não custa nada a mais).
+     *
+     * Lê a `socios` pelo `idx_socios_documento` (a `busca_pessoa` não indexa o
+     * documento), agrupando como o pessoas-montar.sql: uma pessoa provável por
+     * (nome aparado, documento), com a mesma chave ({@see PessoaChave}).
+     *
+     * @return array{lista: list<PessoaEncontrada>, total: int}
+     *
+     * @throws QueryException|PDOException
+     */
+    public function porDocumentoMascarado(string $documento, int $limite = self::CANDIDATOS_POR_DOCUMENTO): array
+    {
+        if (preg_match('/^\*{3}\d{6}\*{2}$/', $documento) !== 1) {
+            return ['lista' => [], 'total' => 0];
+        }
+
+        $db = DB::connection($this->connection);
+
+        $linhas = ConsultaComTimeout::executar($db, $this->timeoutMs, fn (): array => $db->table('socios')
+            ->where('cnpj_cpf_do_socio', $documento)
+            ->where('identificador_de_socio', self::SOCIO_PF)
+            ->whereNotNull('nome_socio')
+            ->selectRaw('trim(nome_socio) as nome_exibicao, count(distinct cnpj_basico) as empresas, count(*) over () as total')
+            ->groupByRaw('trim(nome_socio)')
+            ->orderByDesc('empresas')
+            ->orderBy('nome_exibicao')
+            ->limit($limite)
+            ->get()
+            ->all());
+
+        $pessoas = [];
+        $total = 0;
+
+        foreach ($linhas as $linha) {
+            $total = max($total, (int) ($linha->total ?? 0));
+            $nome = is_string($linha->nome_exibicao ?? null) ? $linha->nome_exibicao : '';
+
+            if (trim($nome) !== '') {
+                $pessoas[] = $this->pessoaEncontrada([
+                    'chave' => PessoaChave::para($documento, $nome),
+                    'nome_exibicao' => $nome,
+                    'documento' => $documento,
+                    'tipo' => self::SOCIO_PF,
+                    'empresas' => $linha->empresas ?? 0,
+                ]);
+            }
+        }
+
+        return ['lista' => $pessoas, 'total' => $total];
     }
 
     /** @param  array<string, mixed>  $l */

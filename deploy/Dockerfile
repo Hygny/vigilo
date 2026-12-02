@@ -12,6 +12,11 @@ RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+# Trace de exceção SEM os argumentos das chamadas (o padrão do php.ini-production,
+# que esta imagem não traz): eles carregam o dado consultado — CPF, nome — e iriam
+# para o laravel.log (Vigilo interno, dado sensível só na trilha de auditoria).
+RUN echo 'zend.exception_ignore_args = On' > /usr/local/etc/php/conf.d/zz-vigilo.ini
+
 # Entrypoint que ajusta a posse de storage/bootstrap-cache para o www-data
 # (o codigo vem por bind-mount, entao isso e feito em runtime, a cada start).
 COPY entrypoint.sh /usr/local/bin/entrypoint

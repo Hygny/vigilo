@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -25,6 +26,34 @@ final class Tentar
             return $consulta();
         } catch (Throwable $e) {
             report($e);
+
+            return null;
+        }
+    }
+
+    /**
+     * Como o ouNull, para consulta de dado pessoal (CPF, nome): o log não pode
+     * guardar o dado consultado, e ele vaza por dois caminhos — a mensagem da
+     * QueryException (o SQL com os bindings) e o stack trace de QUALQUER
+     * exceção (os argumentos de cada chamada, ex.: para('<cpf>', '<nome>')).
+     * Por isso registra um aviso só com o rótulo, a classe e o código do erro,
+     * sem objeto de exceção nenhum (sem trace). A imagem também liga o
+     * zend.exception_ignore_args (deploy/Dockerfile).
+     *
+     * @template T
+     *
+     * @param  callable(): T  $consulta
+     * @return T|null
+     */
+    public static function semVazar(string $rotulo, callable $consulta): mixed
+    {
+        try {
+            return $consulta();
+        } catch (Throwable $e) {
+            Log::warning($rotulo.': a consulta falhou — detalhes omitidos (dado pessoal)', [
+                'erro' => $e::class,
+                'codigo' => (string) $e->getCode(),
+            ]);
 
             return null;
         }
