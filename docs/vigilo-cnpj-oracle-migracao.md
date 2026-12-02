@@ -329,7 +329,7 @@ Receita.
   `/data/pgfn`, converte em streaming (`pgfn_carga.py`, aborta se o layout
   mudar), carrega numa tabela de carga, confere a sanidade (≥ 1 M linhas e
   ≥ 50% da carga anterior) e só então **troca de forma atômica** com a tabela em
-  uso. Exige 30 GB livres (não encosta no mínimo de 25 GB do reimport). Apaga os
+  uso. Exige 35 GB livres (pico medido de 19,1 GB com a PF). Apaga os
   zips no fim.
 - **Agenda**: passo 3 do `reimport-mensal.sh` semanal (segunda 03:00) — no-op
   enquanto o trimestre já estiver em `pgfn_cargas`; o card do `/admin` mostra o
@@ -346,7 +346,11 @@ Receita.
   os dois lados à fixture `tests/deploy/fixtures/nome_norm.json`). CPF sem
   máscara não entra. Índice coberto `idx_pgfn_dividas_pf_pessoa` (`cpf_meio`,
   `nome_norm` INCLUDE valor, ajuizado). Piso próprio (`PGFN_MIN_ROWS_PF`, padrão
-  10 mil, e ≥ 50% da anterior); `pgfn_cargas.inscricoes_pf` registra a contagem.
+  5 M, e ≥ 50% da anterior); `pgfn_cargas.inscricoes_pf` registra a contagem.
+  1ª carga (2026_trimestre_03): **19,9 M inscrições de PF, de 7,1 M pessoas**
+  (6 dígitos + nome); tabela 5,5 GB com o índice. O pico de disco da carga
+  inteira passou a 19,1 GB (o `pf.csv` chega a 4 GB antes do COPY), daí o
+  mínimo livre de 35 GB (`PGFN_MIN_FREE_GB`).
   Exibida só a quem pode ver dado sensível (super-admin ou admin de organização
   interna), com cada consulta registrada em `consultas_sensiveis`.
 - **Recarregar à mão**: `ssh ubuntu@159.112.186.240 '~/cnpj/bin/pgfn.sh latest --force'`.

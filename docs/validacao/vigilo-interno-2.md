@@ -40,7 +40,7 @@
 | ID | Severidade | Achado | Resolução |
 |---|---|---|---|
 | A1 | média | `nome_norm` do Python divergia do `NomeSocio::norm`: ´, ß, Æ, Ø, Þ, ð, NBSP, `strip()`/`\s` Unicode. O vínculo se perdia calado. | ✅ Réplica caractere a caractere, detalhada abaixo. |
-| A2 | média | `MIN_FREE_GB` / `MIN_ROWS_PF` sem calibração para a PF | ⏳ **DT-37**: medir na 1ª carga real (`pgfn.sh latest --force`) e recalibrar |
+| A2 | média | `MIN_FREE_GB` / `MIN_ROWS_PF` sem calibração para a PF | ✅ **DT-37**, medido na 1ª carga real: 19,9 M inscrições de PF, pico de 19,1 GB de disco. `MIN_FREE_GB` 30 → 35 e `MIN_ROWS_PF` → 5 M |
 | A3 | média | `pgfn.test.sh` cobria o DT-26 só em parte | ✅ Ampliado: 41 checagens na VM, detalhadas abaixo. **DT-26 resolvido.** |
 | A4 | baixa | Comentários e doc diziam que PF nunca entra | ✅ `ImportadorFonte` (cabeçalho e `cnpj()`), cabeçalho do `pgfn.sh`, `docs/vigilo-cnpj-oracle-migracao.md` (seção da PF na PGFN) |
 | A5 | baixa | Mapeamento de campos PJ/PF copiado | ✅ Construtores privados dos campos comuns (abaixo) e `NomeSocio::paraColuna()` para o `nome_norm` de 200 caracteres (CGU, CVM, ANM, ANEEL). |

@@ -36,16 +36,21 @@ WORK_ROOT="${PGFN_WORK_ROOT:-/data/pgfn}"
 PG_CONTAINER="${CNPJ_PG_CONTAINER:-cnpj-postgres}"
 PG_DB="${PGFN_DB:-cnpj}"
 LOCK="${PGFN_LOCK:-/tmp/cnpj-pgfn.lock}"
-# Folga para os zips (~1,6 GB) + a tabela nova coexistindo com a antiga, SEM
-# encostar no mínimo de 25 GB que o reimport da Receita exige.
-MIN_FREE_GB="${PGFN_MIN_FREE_GB:-30}"
+# Folga para o pico da carga, medido na 1ª carga com PF (2026-12-02,
+# 2026_trimestre_03): 19,1 GB — zips (1,5 GB) + pf.csv (4,0 GB, apagado depois
+# do COPY) + as tabelas novas de PJ (7,3 GB) e PF (5,5 GB) coexistindo com as
+# antigas. Com 35 GB, sobram ≥ 15 GB no fundo do pico. Só vale quando há
+# trimestre novo (o no-op sai antes desta checagem).
+MIN_FREE_GB="${PGFN_MIN_FREE_GB:-35}"
 # Sanidade: uma carga com bem menos linhas que a anterior (ou quase vazia) é
 # layout quebrado/download truncado — não troca.
 MIN_ROWS="${PGFN_MIN_ROWS:-1000000}"
 MIN_RATIO_PCT="${PGFN_MIN_RATIO_PCT:-50}"
 # Pessoa física (Vigilo interno, desde 2026-12-02): CPF mascarado — 6 dígitos do
-# meio + nome — em pgfn_dividas_pf, trocada junto com a de PJ.
-MIN_ROWS_PF="${PGFN_MIN_ROWS_PF:-10000}"
+# meio + nome — em pgfn_dividas_pf, trocada junto com a de PJ. 1ª carga
+# (2026_trimestre_03): 19,9 M inscrições de 7,1 M pessoas; o piso absoluto pega
+# layout quebrado/arquivo truncado, a queda de 50% vale como na PJ.
+MIN_ROWS_PF="${PGFN_MIN_ROWS_PF:-5000000}"
 
 QUARTER="${1:-latest}"
 FORCE=0
